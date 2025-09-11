@@ -23,25 +23,20 @@ public class UserService {
         return userMapper.toUserDto(user);
     } // DataBase Test
 
-    public UserDto updateUser(UUID id, UserDto updateDto) {
 
+    public UserDto updateUser(UUID id, UserDto updateDto) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        updateDto.setUsername(user.getUsername());
-        updateDto.setEmail(user.getEmail());
-
-        if (updateDto.getUsername() != null) {
-            if (userRepository.existsUserByUsername(updateDto.getUsername())
-                    && !user.getUsername().equals(updateDto.getUsername())) {
+        if (updateDto.getUsername() != null && !updateDto.getUsername().equals(user.getUsername())) {
+            if (userRepository.existsUserByUsername(updateDto.getUsername())) {
                 throw new RuntimeException("Username already exists");
             }
             user.setUsername(updateDto.getUsername());
         }
 
-        if (updateDto.getEmail() != null) {
-            if (userRepository.existsUserByEmail(updateDto.getEmail())
-                    && !user.getEmail().equals(updateDto.getEmail())) {
+        if (updateDto.getEmail() != null && !updateDto.getEmail().equals(user.getEmail())) {
+            if (userRepository.existsUserByEmail(updateDto.getEmail())) {
                 throw new RuntimeException("Email already exists");
             }
             user.setEmail(updateDto.getEmail());
