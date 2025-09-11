@@ -21,7 +21,7 @@ public class UserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found"));
         return userMapper.toUserDto(user);
-    } // DataBase Test 
+    } // DataBase Test
 
     public UserDto updateUser(UUID id, UserDto updateDto) {
 
