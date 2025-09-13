@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import jakarta.validation.constraints.Email;
 
 import java.util.UUID;
 
@@ -14,5 +15,9 @@ import java.util.UUID;
 public class UserDto {
     private UUID id;
     private String username;
+
+    @Email(message = "Email should be valid")
     private String email;
-};
+
+    private String password;
+}

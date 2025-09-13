@@ -15,6 +15,7 @@ public class UserMapper {
                 .id(user.getId())
                 .email(user.getEmail())
                 .username(user.getUsername())
+                .password(user.getPassword())
                 .build();
     }
 
@@ -27,6 +28,7 @@ public class UserMapper {
                 .id(userDto.getId())
                 .email(userDto.getEmail())
                 .username(userDto.getUsername())
+                .password(userDto.getPassword())
                 .build();
     }
 }
