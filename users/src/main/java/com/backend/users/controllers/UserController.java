@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,7 +18,7 @@ import java.util.UUID;
 public class UserController {
 
     /**
-     * Update one and multiple users.
+     * Update user service.
      */
     private final UpdateUserService updateUserService;
 
@@ -40,14 +39,9 @@ public class UserController {
     }
 
     @PutMapping("/all")
-    public ResponseEntity<ArrayList<UserDto>> updateAllUsers(@RequestBody List<UserDto> userDtos) {
-        ArrayList<UserDto> updatedUsers = updateUserService.updateAllUsers(new ArrayList<>(userDtos));
-        return ResponseEntity.ok(updatedUsers);
-    }
-
-    @PatchMapping("/all")
-    public ResponseEntity<List<UserDto>> partialUpdateAllUsers(@RequestBody List<UserDto> userDtos) {
-        List<UserDto> updatedUsers = updateUserService.updateAllUsers(new ArrayList<>(userDtos));
+    public ResponseEntity<List<UserDto>> updateAllUsers(
+            @RequestBody List<UserDto> users) {
+        List<UserDto> updatedUsers = updateUserService.updateAllUsers(users);
         return ResponseEntity.ok(updatedUsers);
     }
 }
