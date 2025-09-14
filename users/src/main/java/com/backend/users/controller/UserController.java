@@ -1,10 +1,11 @@
 package com.backend.users.controller;
 
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
 import com.backend.users.domain.dto.UserDto;
 import com.backend.users.services.*;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
@@ -15,12 +16,37 @@ import java.util.UUID;
 @RequestMapping("/users")
 public class UserController {
 
-    private final CreateUserService createUserService;
-    private final DeleteUserService deleteService;
+    @Autowired
+    private CreateUserService createUserService;
 
-    public UserController(CreateUserService createUserService, DeleteUserService deleteService) {
-        this.createUserService = createUserService;
-        this.deleteService = deleteService;
+    @Autowired
+    private DeleteUserService deleteService;
+
+    @Autowired
+    private ReadUserService readUserService;
+
+    // GET all users
+    @GetMapping
+    public ResponseEntity<List<UserDto>> getAllUsers() {
+        return readUserService.getAllUsers();
+    }
+
+    // GET user by ID
+    @GetMapping("/{id}")
+    public ResponseEntity<UserDto> getById(@PathVariable UUID id) {
+        return readUserService.getUserById(id);
+    }
+
+    // GET user by username
+    @GetMapping("/username/{username}")
+    public ResponseEntity<UserDto> getByUsername(@PathVariable String username) {
+        return readUserService.getUserByUsername(username);
+    }
+
+    // GET user by email
+    @GetMapping("/email/{email}")
+    public ResponseEntity<UserDto> getrByEmail(@PathVariable String email) {
+        return readUserService.getUserByEmail(email);
     }
 
     // POST URL

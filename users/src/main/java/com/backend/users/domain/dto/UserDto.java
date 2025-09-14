@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import jakarta.validation.constraints.Email;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Data
@@ -20,4 +21,6 @@ public class UserDto {
     private String email;
 
     private String password;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

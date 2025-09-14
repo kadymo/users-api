@@ -12,6 +12,7 @@ import java.util.List;
 
 @Service
 public class CreateUserService {
+
     private final UserRepository userRepository;
     private final UserMapper userMapper;
 

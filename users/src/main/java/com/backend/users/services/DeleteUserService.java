@@ -4,6 +4,7 @@ import com.backend.users.domain.User;
 import com.backend.users.domain.dto.UserDto;
 import com.backend.users.domain.mapper.UserMapper;
 import com.backend.users.repository.UserRepository;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,6 +13,7 @@ import java.util.UUID;
 
 @Service
 public class DeleteUserService {
+
     private final UserRepository repository;
     private final UserMapper mapper;
 
