@@ -7,6 +7,9 @@ import com.backend.users.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.UUID;
+
 @Service
 public class UserService {
     private final UserRepository repository;
@@ -35,5 +38,19 @@ public class UserService {
         User savedUser = repository.save(newUser);
         UserDto dto = mapper.toUserDto(savedUser);
         return dto;
+    }
+
+    @Transactional
+    public void delete(UUID id) {
+
+        if (!repository.existsById(id)) {
+            throw new IllegalArgumentException("User not found with id: " + id);
+        }
+        repository.deleteById(id);
+    }
+
+    @Transactional
+    public void deleteMultiple(List<UUID> ids) {
+        repository.deleteAllById(ids);
     }
 }
