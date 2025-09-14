@@ -1,4 +1,4 @@
-package com.backend.users.service;
+package com.backend.users.services;
 
 import com.backend.users.domain.User;
 import com.backend.users.domain.dto.UserDto;
@@ -11,11 +11,11 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-public class UserService {
+public class DeleteUserService {
     private final UserRepository repository;
     private final UserMapper mapper;
 
-    public UserService(UserRepository repository, UserMapper mapper) {
+    public DeleteUserService(UserRepository repository, UserMapper mapper) {
         this.repository = repository;
         this.mapper = mapper;
     }
