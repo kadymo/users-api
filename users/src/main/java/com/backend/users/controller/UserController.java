@@ -1,4 +1,4 @@
-package com.backend.users.controllers;
+package com.backend.users.controller;
 
 import com.backend.users.domain.dto.UserDto;
 import com.backend.users.services.*;
@@ -38,10 +38,17 @@ public class UserController {
         return ResponseEntity.ok(updatedUser);
     }
 
-    @PutMapping("/all")
+    @PutMapping("/batch")
     public ResponseEntity<List<UserDto>> updateAllUsers(
             @RequestBody List<UserDto> users) {
         List<UserDto> updatedUsers = updateUserService.updateAllUsers(users);
+        return ResponseEntity.ok(updatedUsers);
+    }
+
+    @PatchMapping("/batch")
+    public ResponseEntity<List<UserDto>> partialUpdateAllUsers(
+            @RequestBody List<UserDto> users) {
+        List<UserDto> updatedUsers = updateUserService.partialUpdateAllUsers(users);
         return ResponseEntity.ok(updatedUsers);
     }
 }
