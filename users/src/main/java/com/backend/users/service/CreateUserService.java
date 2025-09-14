@@ -1,0 +1,82 @@
+package com.backend.users.service;
+
+import com.backend.users.domain.User;
+import com.backend.users.domain.dto.UserDto;
+import com.backend.users.domain.mapper.UserMapper;
+import com.backend.users.repository.UserRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+public class CreateUserService {
+    private final UserRepository userRepository;
+    private final UserMapper userMapper;
+
+    public CreateUserService(UserRepository repository, UserMapper mapper) {
+        this.userRepository = repository;
+        this.userMapper = mapper;
+    }
+
+    @Transactional
+    public UserDto createUser(UserDto userDto) {
+        if (userRepository.existsUserByUsername(userDto.getUsername())) {
+            throw new IllegalArgumentException("Username is already in use");
+        }
+
+        if (userRepository.existsUserByEmail(userDto.getEmail())) {
+            throw new IllegalArgumentException("Email is already in use");
+        }
+
+        User newUser = User.builder()
+                .email(userDto.getEmail())
+                .username(userDto.getUsername())
+                .password(userDto.getPassword())
+                .build();
+
+        User savedUser = userRepository.save(newUser);
+        UserDto dto = userMapper.toUserDto(savedUser);
+        return dto;
+    }
+
+    @Transactional
+    public List<UserDto> createMultipleUsers(List<UserDto> userDtos) {
+        if (userDtos == null || userDtos.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        List<UserDto> createdUsers = new ArrayList<>();
+
+        for (UserDto userDto : userDtos) {
+
+            if (userDto.getUsername() == null || userDto.getEmail() == null || userDto.getPassword() == null) {
+                throw new IllegalArgumentException("Attributes cannot be null");
+            }
+
+            if (userDto.getUsername().isBlank() || userDto.getEmail().isBlank() || userDto.getPassword().isBlank()) {
+                throw new IllegalArgumentException("Attributes cannot be blank");
+            }
+
+            if (userRepository.existsUserByUsername(userDto.getUsername())) {
+                throw new IllegalArgumentException("Username is already in use");
+            }
+
+            if (userRepository.existsUserByEmail(userDto.getEmail())) {
+                throw new IllegalArgumentException("Email is already in use");
+            }
+
+            User newUser = User.builder()
+                    .username(userDto.getUsername())
+                    .email(userDto.getEmail())
+                    .password(userDto.getPassword())
+                    .build();
+
+            createdUsers.add(userMapper.toUserDto(userRepository.save(newUser)));
+        }
+
+        return createdUsers;
+    }
+
+}
