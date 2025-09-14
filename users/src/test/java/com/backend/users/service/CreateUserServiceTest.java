@@ -124,4 +124,145 @@ class CreateUserServiceTest {
         assertThat(exception.getMessage()).isEqualTo("Email is already in use");
         verify(userRepository, never()).save(any());
     }
+
+    @Test
+    void createMultipleUsers_shouldReturnListOfCreatedUsers_whenInputIsValid() {
+        // Arrange
+        UserDto firstUserDto = UserDto.builder()
+                .username("kadymo")
+                .email("kadymo@email.com")
+                .password("kadymo123")
+                .build();
+
+        UserDto secondUserDto = UserDto.builder()
+                .username("heisenberg")
+                .email("heisenberg@email.com")
+                .password("heisenberg123")
+                .build();
+
+        List<UserDto> userDtos = List.of(firstUserDto, secondUserDto);
+
+        when(userRepository.existsUserByUsername("kadymo")).thenReturn(false);
+        when(userRepository.existsUserByUsername("heisenberg")).thenReturn(false);
+
+        User firstSavedUser = User.builder()
+                .id(UUID.randomUUID())
+                .username(firstUserDto.getUsername())
+                .email(firstUserDto.getEmail())
+                .password(firstUserDto.getPassword())
+                .build();
+
+        User secondSavedUser = User.builder()
+                .id(UUID.randomUUID())
+                .username(secondUserDto.getUsername())
+                .email(secondUserDto.getEmail())
+                .password(secondUserDto.getPassword())
+                .build();
+
+        UserDto firstMappedDto = UserDto.builder()
+                .id(firstSavedUser.getId())
+                .username(firstSavedUser.getUsername())
+                .email(firstSavedUser.getEmail())
+                .password(firstSavedUser.getPassword())
+                .build();
+
+        UserDto secondMappedDto = UserDto.builder()
+                .id(secondSavedUser.getId())
+                .username(secondSavedUser.getUsername())
+                .email(secondSavedUser.getEmail())
+                .password(secondSavedUser.getPassword())
+                .build();
+
+        when(userRepository.save(any(User.class))).thenReturn(firstSavedUser).thenReturn(secondSavedUser);
+        when(userMapper.toUserDto(any(User.class))).thenReturn(firstMappedDto).thenReturn(secondMappedDto);
+
+        // Act
+        List<UserDto> resultList = createUserService.createMultipleUsers(userDtos);
+
+        // Assert
+        assertThat(resultList).isNotNull();
+        assertThat(resultList.size()).isEqualTo(2);
+
+        assertThat(resultList.get(0).getId()).isNotNull();
+        assertThat(resultList.get(1).getId()).isNotNull();
+
+        assertThat(resultList.get(0).getUsername()).isEqualTo("kadymo");
+        assertThat(resultList.get(1).getUsername()).isEqualTo("heisenberg");
+
+        verify(userRepository, times(2)).save(any(User.class));
+        verify(userMapper, times(2)).toUserDto(any(User.class));
+    }
+
+    @Test
+    void createMultipleUsers_shouldReturnEmptyList_whenInputListIsEmpty() {
+        // Arrange
+        List<UserDto> emptyList = new ArrayList<>();
+
+        // Act
+        List<UserDto> resultList = createUserService.createMultipleUsers(emptyList);
+
+        // Assert
+        assertThat(resultList).isNotNull();
+        assertThat(resultList.size()).isEqualTo(0);
+        verifyNoInteractions(userRepository, userMapper);
+    }
+
+    @Test
+    void createMultipleUsers_shouldThrowExceptionAndNotSaveAnyUser_whenOneUsernameIsDuplicated() {
+        // Arrange
+        UserDto firstUserDto = UserDto.builder()
+                .username("kadymo")
+                .email("kadymo@email.com")
+                .password("kadymo123")
+                .build();
+
+        UserDto secondUserDto = UserDto.builder()
+                .username("heisenberg")
+                .email("heisenberg@email.com")
+                .password("heisenberg123")
+                .build();
+
+        List<UserDto> userDtos = List.of(firstUserDto, secondUserDto);
+
+        when(userRepository.existsUserByUsername("kadymo")).thenReturn(false);
+        when(userRepository.existsUserByEmail("kadymo@email.com")).thenReturn(false);
+
+        when(userRepository.existsUserByUsername("heisenberg")).thenReturn(true);
+
+        // Act
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+            createUserService.createMultipleUsers(userDtos);
+        });
+
+        // Assert
+
+        assertThat(exception.getMessage()).isEqualTo("Username is already in use");
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void createMultipleUsers_shouldThrowException_whenAnyUserHasNullAttributes() {
+        // Arrange
+        UserDto validUser = UserDto.builder()
+                .username("kadymo")
+                .email("kadymo@email.com")
+                .password("kadymo123")
+                .build();
+
+        UserDto invalidUser = UserDto.builder()
+                .username("heisenberg")
+                .email(null)
+                .password("heisenberg123")
+                .build();
+
+        List<UserDto> userDtos = List.of(validUser, invalidUser);
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+            createUserService.createMultipleUsers(userDtos);
+        });
+
+        assertThat(exception.getMessage()).isEqualTo("Attributes cannot be null");
+        verify(userRepository, never()).save(any(User.class));
+    }
 }
