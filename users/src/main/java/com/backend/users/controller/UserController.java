@@ -25,6 +25,9 @@ public class UserController {
     @Autowired
     private ReadUserService readUserService;
 
+    @Autowired
+    private UpdateUserService updateUserService;
+
     // GET all users
     @GetMapping
     public ResponseEntity<List<UserDto>> getAllUsers() {
@@ -75,4 +78,32 @@ public class UserController {
         deleteService.deleteMultiple(ids);
         return ResponseEntity.noContent().build();
     }
+
+    // PUT and PATCH URLs
+    @PutMapping("/{id}")
+    public ResponseEntity<UserDto> updateUser(@PathVariable UUID id, @RequestBody UserDto userDto) {
+        UserDto updatedUser = updateUserService.updateUser(id, userDto);
+        return ResponseEntity.ok(updatedUser);
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<UserDto> partialUpdateUser(@PathVariable UUID id, @RequestBody UserDto userDto) {
+        UserDto updatedUser = updateUserService.updateUser(id, userDto);
+        return ResponseEntity.ok(updatedUser);
+    }
+
+    @PutMapping("/batch")
+    public ResponseEntity<List<UserDto>> updateAllUsers(
+            @RequestBody List<UserDto> users) {
+        List<UserDto> updatedUsers = updateUserService.updateAllUsers(users);
+        return ResponseEntity.ok(updatedUsers);
+    }
+
+    @PatchMapping("/batch")
+    public ResponseEntity<List<UserDto>> partialUpdateAllUsers(
+            @RequestBody List<UserDto> users) {
+        List<UserDto> updatedUsers = updateUserService.partialUpdateAllUsers(users);
+        return ResponseEntity.ok(updatedUsers);
+    }
+
 }
