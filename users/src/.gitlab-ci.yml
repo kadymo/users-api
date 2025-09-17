@@ -1,0 +1,32 @@
+image: maven:3.9.6-eclipse-temurin-17
+
+stages:
+  - build
+  - test
+
+variables:
+  MAVEN_CLI_OPTS: "-B -DskipTests=false"
+
+cache:
+  paths:
+    - .m2/repository
+
+before_script:
+  - echo "Usando Maven para build e testes"
+  - mvn --version
+
+build:
+  stage: build
+  script:
+    - mvn $MAVEN_CLI_OPTS clean compile
+
+test:
+  stage: test
+  script:
+    - mvn $MAVEN_CLI_OPTS test
+  artifacts:
+    when: always
+    reports:
+      junit: target/surefire-reports/*.xml
+    paths:
+      - target/surefire-reports/
