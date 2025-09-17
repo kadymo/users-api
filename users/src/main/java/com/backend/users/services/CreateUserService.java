@@ -1,4 +1,4 @@
-package com.backend.users.service;
+package com.backend.users.services;
 
 import com.backend.users.domain.User;
 import com.backend.users.domain.dto.UserDto;
@@ -12,6 +12,7 @@ import java.util.List;
 
 @Service
 public class CreateUserService {
+
     private final UserRepository userRepository;
     private final UserMapper userMapper;
 
