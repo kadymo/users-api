@@ -5,7 +5,7 @@ stages:
   - test
 
 variables:
-  MAVEN_CLI_OPTS: "-B -DskipTests=false"
+  MAVEN_CLI_OPTS: "-B -DskipTests=false -Dmaven.repo.local=.m2/repository"
 
 cache:
   paths:
@@ -18,15 +18,15 @@ before_script:
 build:
   stage: build
   script:
-    - mvn $MAVEN_CLI_OPTS clean compile
+    - mvn $MAVEN_CLI_OPTS -f users/pom.xml clean compile
 
 test:
   stage: test
   script:
-    - mvn $MAVEN_CLI_OPTS test
+    - mvn $MAVEN_CLI_OPTS -f users/pom.xml test
   artifacts:
     when: always
     reports:
-      junit: target/surefire-reports/*.xml
+      junit: users/target/surefire-reports/*.xml
     paths:
-      - target/surefire-reports/
+      - users/target/surefire-reports/
