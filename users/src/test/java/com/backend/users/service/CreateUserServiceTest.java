@@ -4,6 +4,7 @@ import com.backend.users.domain.User;
 import com.backend.users.domain.dto.UserDto;
 import com.backend.users.domain.mapper.UserMapper;
 import com.backend.users.repository.UserRepository;
+import com.backend.users.services.CreateUserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
