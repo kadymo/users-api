@@ -50,6 +50,8 @@ public class CreateUserService {
 
         List<UserDto> createdUsers = new ArrayList<>();
 
+        // Validation
+
         for (UserDto userDto : userDtos) {
 
             if (userDto.getUsername() == null || userDto.getEmail() == null || userDto.getPassword() == null) {
@@ -67,7 +69,11 @@ public class CreateUserService {
             if (userRepository.existsUserByEmail(userDto.getEmail())) {
                 throw new IllegalArgumentException("Email is already in use");
             }
+        }
 
+        // Persistence
+
+        for (UserDto userDto : userDtos) {
             User newUser = User.builder()
                     .username(userDto.getUsername())
                     .email(userDto.getEmail())
