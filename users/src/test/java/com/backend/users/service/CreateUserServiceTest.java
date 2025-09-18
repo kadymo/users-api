@@ -124,7 +124,6 @@ class CreateUserServiceTest {
         });
 
         // Assert
-
         assertThat(exception.getMessage()).isEqualTo("Email is already in use");
         verify(userRepository, never()).save(any());
     }
