@@ -3,6 +3,8 @@ package com.backend.users.services;
 import com.backend.users.repository.UserRepository;
 
 import org.springframework.stereotype.Service;
+import com.backend.users.exceptions.*;
+
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -21,7 +23,7 @@ public class DeleteUserService {
     public void delete(UUID id) {
 
         if (!repository.existsById(id)) {
-            throw new IllegalArgumentException("User not found with id: " + id);
+            throw new UserNotFoundException("User not found with id: " + id);
         }
         repository.deleteById(id);
     }

@@ -12,6 +12,7 @@ import com.backend.users.domain.User;
 import com.backend.users.domain.dto.UserDto;
 import com.backend.users.domain.mapper.UserMapper;
 import com.backend.users.repository.UserRepository;
+import com.backend.users.exceptions.*;
 
 @Service
 public class ReadUserService {
@@ -36,7 +37,7 @@ public class ReadUserService {
         Optional<User> userOptional = userRepository.findUserById(id);
 
         if (userOptional.isEmpty()) {
-            return ResponseEntity.notFound().build();
+            throw new UserNotFoundException("User not found with id: " + id);
         }
 
         User user = userOptional.get();
@@ -48,7 +49,7 @@ public class ReadUserService {
         Optional<User> userOptional = userRepository.findUserByUsername(username);
 
         if (userOptional.isEmpty()) {
-            return ResponseEntity.notFound().build();
+            throw new UserNotFoundException("User not found with username: " + username);
         }
 
         User user = userOptional.get();
@@ -60,7 +61,7 @@ public class ReadUserService {
         Optional<User> userOptional = userRepository.findUserByEmail(email);
 
         if (userOptional.isEmpty()) {
-            return ResponseEntity.notFound().build();
+            throw new UserNotFoundException("User not found with email: " + email);
         }
 
         User user = userOptional.get();
