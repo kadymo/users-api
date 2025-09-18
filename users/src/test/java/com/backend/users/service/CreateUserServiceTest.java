@@ -3,6 +3,9 @@ package com.backend.users.service;
 import com.backend.users.domain.User;
 import com.backend.users.domain.dto.UserDto;
 import com.backend.users.domain.mapper.UserMapper;
+import com.backend.users.exceptions.EmailExistsException;
+import com.backend.users.exceptions.InvalidFieldException;
+import com.backend.users.exceptions.UsernameExistsException;
 import com.backend.users.repository.UserRepository;
 import com.backend.users.services.CreateUserService;
 import org.junit.jupiter.api.BeforeEach;
@@ -95,7 +98,7 @@ class CreateUserServiceTest {
         when(userRepository.existsUserByUsername("kadymo")).thenReturn(true);
 
         // Act
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+        UsernameExistsException exception = assertThrows(UsernameExistsException.class, () -> {
             createUserService.createUser(userDto);
         });
 
@@ -116,7 +119,7 @@ class CreateUserServiceTest {
         when(userRepository.existsUserByEmail("kadymo@email.com")).thenReturn(true);
 
         // Act
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+        EmailExistsException exception = assertThrows(EmailExistsException.class, () -> {
             createUserService.createUser(inputDto);
         });
 
@@ -231,7 +234,7 @@ class CreateUserServiceTest {
         when(userRepository.existsUserByUsername("heisenberg")).thenReturn(true);
 
         // Act
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+        UsernameExistsException exception = assertThrows(UsernameExistsException.class, () -> {
             createUserService.createMultipleUsers(userDtos);
         });
 
@@ -259,7 +262,7 @@ class CreateUserServiceTest {
         List<UserDto> userDtos = List.of(validUser, invalidUser);
 
         // Act & Assert
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+        InvalidFieldException exception = assertThrows(InvalidFieldException.class, () -> {
             createUserService.createMultipleUsers(userDtos);
         });
 
