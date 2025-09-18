@@ -4,6 +4,8 @@ import com.backend.users.domain.User;
 import com.backend.users.domain.dto.UserDto;
 import com.backend.users.domain.mapper.UserMapper;
 import com.backend.users.repository.UserRepository;
+import com.backend.users.exceptions.*;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,11 +26,11 @@ public class CreateUserService {
     @Transactional
     public UserDto createUser(UserDto userDto) {
         if (userRepository.existsUserByUsername(userDto.getUsername())) {
-            throw new IllegalArgumentException("Username is already in use");
+            throw new UsernameExistsException("Username is already in use");
         }
 
         if (userRepository.existsUserByEmail(userDto.getEmail())) {
-            throw new IllegalArgumentException("Email is already in use");
+            throw new EmailExistsException("Email is already in use");
         }
 
         User newUser = User.builder()
@@ -55,24 +57,23 @@ public class CreateUserService {
         for (UserDto userDto : userDtos) {
 
             if (userDto.getUsername() == null || userDto.getEmail() == null || userDto.getPassword() == null) {
-                throw new IllegalArgumentException("Attributes cannot be null");
+                throw new InvalidFieldException("Attributes cannot be null");
             }
 
             if (userDto.getUsername().isBlank() || userDto.getEmail().isBlank() || userDto.getPassword().isBlank()) {
-                throw new IllegalArgumentException("Attributes cannot be blank");
+                throw new InvalidFieldException("Attributes cannot be blank");
             }
 
             if (userRepository.existsUserByUsername(userDto.getUsername())) {
-                throw new IllegalArgumentException("Username is already in use");
+                throw new UsernameExistsException("Username is already in use");
             }
 
             if (userRepository.existsUserByEmail(userDto.getEmail())) {
-                throw new IllegalArgumentException("Email is already in use");
+                throw new EmailExistsException("Email is already in use");
             }
         }
 
         // Persistence
-
         for (UserDto userDto : userDtos) {
             User newUser = User.builder()
                     .username(userDto.getUsername())
