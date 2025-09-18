@@ -1,10 +1,8 @@
 package com.backend.users.service;
 
-import com.backend.users.domain.mapper.UserMapper;
 import com.backend.users.repository.UserRepository;
 import com.backend.users.services.DeleteUserService;
 import com.backend.users.exceptions.UserNotFoundException;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -22,12 +20,6 @@ public class DeleteUserServiceTest {
 
     @InjectMocks
     private DeleteUserService deleteUserService;
-
-    @BeforeEach
-    void setUp() {
-        // Reset mocks before each test
-        // reset(userRepository, userMapper);
-    }
 
     @Test
     void deleteUser_shouldThrowException_whenUserDoesNotExist() {
