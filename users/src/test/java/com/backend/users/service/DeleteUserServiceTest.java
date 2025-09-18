@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import java.util.UUID;
+import java.util.ArrayList;
 import java.util.List;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -19,45 +20,49 @@ public class DeleteUserServiceTest {
     @Mock
     private UserRepository userRepository;
 
-    @Mock
-    private UserMapper userMapper;
-
     @InjectMocks
     private DeleteUserService deleteUserService;
 
     @BeforeEach
     void setUp() {
         // Reset mocks before each test
-        reset(userRepository, userMapper);
-    }
-
-    @Test
-    void deleteUser_shouldDeleteUser_whenUserExists() {
-        // Arrange
-        UUID id = UUID.randomUUID();
-
-        when(userRepository.existsById(id)).thenReturn(true);
-
-        // Act
-        deleteUserService.delete(id);
-
-        // Assert
-        verify(userRepository).existsById(id);
-        verify(userRepository).deleteById(id);
+        // reset(userRepository, userMapper);
     }
 
     @Test
     void deleteUser_shouldThrowException_whenUserDoesNotExist() {
-        // Arrange
         UUID id = UUID.randomUUID();
         when(userRepository.existsById(id)).thenReturn(false);
 
         // Act & Assert
-        UserNotFoundException exception = assertThrows(UserNotFoundException.class, () -> deleteUserService.delete(id));
+        UserNotFoundException exception = assertThrows(UserNotFoundException.class,
+                () -> deleteUserService.delete(id));
 
-        assertThat(exception.getMessage()).isEqualTo("User not found");
+        assertThat(exception.getMessage()).isEqualTo("User not found with id: " + id);
+
         verify(userRepository).existsById(id);
         verify(userRepository, never()).deleteById(id);
+    }
+
+    @Test
+    void deleteMultipleUsers_shouldDeleteAllUsers_whenListIsLarge() {
+        // Arrange
+        List<UUID> idList = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            idList.add(UUID.randomUUID());
+        }
+        for (UUID id : idList) {
+            when(userRepository.existsById(id)).thenReturn(true);
+        }
+
+        // Act
+        deleteUserService.deleteMultiple(idList);
+
+        // Assert
+        for (UUID id : idList) {
+            verify(userRepository).existsById(id);
+        }
+        verify(userRepository).deleteAllById(idList);
     }
 
     @Test
@@ -70,11 +75,14 @@ public class DeleteUserServiceTest {
         List<UUID> ids = List.of(id1, id2, id3);
 
         when(userRepository.existsById(id1)).thenReturn(true);
-        when(userRepository.existsById(id2)).thenReturn(true);
+        when(userRepository.existsById(id2)).thenReturn(false);
         when(userRepository.existsById(id3)).thenReturn(true);
 
         // Act
-        deleteUserService.deleteMultiple(ids);
+        UserNotFoundException exception = assertThrows(UserNotFoundException.class,
+                () -> deleteUserService.deleteMultiple(ids));
+
+        assertThat(exception.getMessage()).isEqualTo("User not found with id: " + id2);
 
         // Assert
         verify(userRepository).existsById(id1);

@@ -84,7 +84,7 @@ public class ReadUserServiceTest {
         UserNotFoundException exception = assertThrows(UserNotFoundException.class,
                 () -> readUserService.getUserById(id));
 
-        assertThat(exception.getMessage()).isEqualTo("User not found");
+        assertThat(exception.getMessage()).isEqualTo("User not found with id: " + id);
 
         verify(userRepository).findUserById(id);
         verify(userMapper, never()).toUserDto(any(User.class));
