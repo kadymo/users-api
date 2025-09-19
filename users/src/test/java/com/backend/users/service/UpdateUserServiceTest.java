@@ -6,14 +6,14 @@ import com.backend.users.domain.mapper.UserMapper;
 import com.backend.users.repository.UserRepository;
 import com.backend.users.services.UpdateUserService;
 import com.backend.users.exceptions.UserNotFoundException;
-import com.backend.users.exceptions.InvalidFieldException;
+import com.backend.users.exceptions.EmailExistsException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.test.context.SpringBootTest;
+
 import java.util.UUID;
 import java.util.Optional;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-@ExtendWith(MockitoExtension.class)
+@SpringBootTest
 public class UpdateUserServiceTest {
 
     @Mock
@@ -47,30 +47,70 @@ public class UpdateUserServiceTest {
                 .build();
 
         when(userRepository.findById(id)).thenReturn(Optional.empty());
+        // when(userMapper.toUserDto(any(User.class))).thenReturn(userDto);
 
+        // Act
         UserNotFoundException exception = assertThrows(UserNotFoundException.class,
                 () -> updateUserService.updateUser(id, userDto));
 
+        // Assert
         assertThat(exception.getMessage()).isEqualTo("User not found");
         verify(userRepository).findById(id);
         verify(userRepository, never()).save(any(User.class));
     }
 
     @Test
-    void updateUser_shouldThrowException_whenNoFieldsToUpdate() {
+    void updateUser_shouldUpdateUser_whenUserAlreadyExists() {
         // Arrange
         UUID id = UUID.randomUUID();
-        UserDto userDto = UserDto.builder().build();
+        UserDto updateDto = UserDto.builder()
+                .username("pessoatest")
+                .email("pessoatest@email.com")
+                .build();
 
-        when(userRepository.findById(id)).thenReturn(Optional.of(new User()));
+        User existingUser = User.builder()
+                .id(id)
+                .username("pessoatest")
+                .email("pessoa@email.com")
+                .build();
+
+        when(userRepository.findById(id)).thenReturn(Optional.of(existingUser));
+        when(userRepository.existsUserByEmail("pessoatest@email.com")).thenReturn(false);
+        when(userMapper.toUser(any(UserDto.class))).thenReturn(existingUser);
 
         // Act
-        InvalidFieldException exception = assertThrows(InvalidFieldException.class,
-                () -> updateUserService.updateUser(id, userDto));
+        updateUserService.updateUser(id, updateDto);
 
         // Assert
-        assertThat(exception.getMessage()).isEqualTo("No fields to update");
         verify(userRepository).findById(id);
+        verify(userRepository).existsUserByEmail("pessoatest@email.com");
+        verify(userRepository).save(existingUser);
+    }
+
+    @Test
+    void updateUser_shouldThrowException_whenEmailAlreadyExists() {
+        // Arrange
+        UUID id = UUID.randomUUID();
+        UserDto updateDto = UserDto.builder()
+                .email("pessoatest@email.com")
+                .build();
+
+        User existingUser = User.builder()
+                .id(id)
+                .username("pessoatest")
+                .email("victorpessoa@email.com")
+                .build();
+
+        when(userRepository.findById(id)).thenReturn(Optional.of(existingUser));
+        when(userRepository.existsUserByEmail("pessoatest@email.com")).thenReturn(true);
+
+        // Act & Assert
+        EmailExistsException exception = assertThrows(EmailExistsException.class,
+                () -> updateUserService.updateUser(id, updateDto));
+
+        assertThat(exception.getMessage()).isEqualTo("Email already exists");
+        verify(userRepository).findById(id);
+        verify(userRepository).existsUserByEmail("pessoatest@email.com");
         verify(userRepository, never()).save(any(User.class));
     }
 }
