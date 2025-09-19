@@ -34,7 +34,7 @@ public class ReadUserService {
     }
 
     public ResponseEntity<UserDto> getUserById(UUID id) {
-        Optional<User> userOptional = userRepository.findUserById(id);
+        Optional<User> userOptional = userRepository.findById(id);
 
         if (userOptional.isEmpty()) {
             throw new UserNotFoundException("User not found with id: " + id);
