@@ -47,7 +47,6 @@ public class UpdateUserServiceTest {
                 .build();
 
         when(userRepository.findById(id)).thenReturn(Optional.empty());
-        // when(userMapper.toUserDto(any(User.class))).thenReturn(userDto);
 
         // Act
         UserNotFoundException exception = assertThrows(UserNotFoundException.class,
