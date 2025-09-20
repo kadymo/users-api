@@ -29,7 +29,7 @@ public class CreateUserService {
 
     @Transactional
     public UserDto createUser(UserDto userDto) {
-        if (userRepository.existsUserByName(userDto.getName())) {
+        if (userRepository.existsUserByUsername(userDto.getName())) {
             throw new UsernameExistsException("Username is already in use");
         }
 
@@ -39,8 +39,8 @@ public class CreateUserService {
 
         User newUser = User.builder()
                 .login(userDto.getLogin())
-                .name(userDto.getName())
-                .password(userDto.getPassword())
+                .username(userDto.getName())
+                .password(passwordEncoder.encode(userDto.getPassword()))
                 .roles(userDto.getRoles())
                 .build();
 
@@ -73,7 +73,7 @@ public class CreateUserService {
                 throw new InvalidFieldException("Attributes cannot be blank");
             }
 
-            if (userRepository.existsUserByName(userDto.getName())) {
+            if (userRepository.existsUserByUsername(userDto.getName())) {
                 throw new UsernameExistsException("Username is already in use");
             }
 
@@ -85,9 +85,9 @@ public class CreateUserService {
         // Persistence
         for (UserDto userDto : userDtos) {
             User newUser = User.builder()
-                    .name(userDto.getName())
+                    .username(userDto.getName())
                     .login(userDto.getLogin())
-                    .password(userDto.getPassword())
+                    .password(passwordEncoder.encode(userDto.getPassword()))
                     .build();
 
             createdUsers.add(userMapper.toUserDto(userRepository.save(newUser)));

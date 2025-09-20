@@ -9,13 +9,13 @@ import java.util.UUID;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, UUID> {
-    boolean existsUserByName(String name);
+    boolean existsUserByUsername(String name);
 
     boolean existsUserByLogin(String login);
 
     Optional<User> findById(UUID id);
 
-    Optional<User> findUserByName(String name);
+    Optional<User> findUserByUsername(String name);
 
     Optional<User> findUserByLogin(String login);
 }

@@ -14,7 +14,7 @@ public class UserMapper {
         return UserDto.builder()
                 .id(user.getId())
                 .login(user.getLogin())
-                .name(user.getName())
+                .name(user.getUsername())
                 .password(user.getPassword())
                 .roles(user.getRoles())
                 .build();
@@ -28,7 +28,7 @@ public class UserMapper {
         return User.builder()
                 .id(userDto.getId())
                 .login(userDto.getLogin())
-                .name(userDto.getName())
+                .username(userDto.getName())
                 .password(userDto.getPassword())
                 .roles(userDto.getRoles())
                 .build();

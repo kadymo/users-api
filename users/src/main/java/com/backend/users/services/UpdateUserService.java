@@ -29,11 +29,11 @@ public class UpdateUserService {
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         if (updateDto.getName() != null && !updateDto.getName().isBlank()) {
-            if (userRepository.existsUserByName(updateDto.getName())
-                    && !updateDto.getName().equals(user.getName())) {
+            if (userRepository.existsUserByUsername(updateDto.getName())
+                    && !updateDto.getName().equals(user.getUsername())) {
                 throw new UsernameExistsException("Username already exists");
             }
-            user.setName(updateDto.getName());
+            user.setUsername(updateDto.getName());
         }
 
         if (updateDto.getLogin() != null && !updateDto.getLogin().isBlank()) {
@@ -61,11 +61,11 @@ public class UpdateUserService {
         boolean hasChanges = false;
 
         if (updateDto.getName() != null && !updateDto.getName().isBlank()
-                && !updateDto.getName().equals(user.getName())) {
-            if (userRepository.existsUserByName(updateDto.getName())) {
+                && !updateDto.getName().equals(user.getUsername())) {
+            if (userRepository.existsUserByUsername(updateDto.getName())) {
                 throw new UsernameExistsException("Username already exists");
             }
-            user.setName(updateDto.getName());
+            user.setUsername(updateDto.getName());
             hasChanges = true;
         }
 
@@ -109,11 +109,11 @@ public class UpdateUserService {
                     .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userId));
 
             if (userDto.getName() != null && !userDto.getName().isBlank()) {
-                if (userRepository.existsUserByName(userDto.getName())
-                        && !userDto.getName().equals(user.getName())) {
+                if (userRepository.existsUserByUsername(userDto.getName())
+                        && !userDto.getName().equals(user.getUsername())) {
                     throw new UsernameExistsException("Username already exists");
                 }
-                user.setName(userDto.getName());
+                user.setUsername(userDto.getName());
             }
 
             if (userDto.getLogin() != null && !userDto.getLogin().isBlank()) {
@@ -157,11 +157,11 @@ public class UpdateUserService {
             boolean hasChanges = false;
 
             if (userDto.getName() != null && !userDto.getName().isBlank()
-                    && !userDto.getName().equals(user.getName())) {
-                if (userRepository.existsUserByName(userDto.getName())) {
+                    && !userDto.getName().equals(user.getUsername())) {
+                if (userRepository.existsUserByUsername(userDto.getName())) {
                     throw new UsernameExistsException("Username already exists");
                 }
-                user.setName(userDto.getName());
+                user.setUsername(userDto.getName());
                 hasChanges = true;
             }
 
