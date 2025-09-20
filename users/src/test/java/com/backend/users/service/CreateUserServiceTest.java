@@ -15,6 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.util.ArrayList;
@@ -34,13 +35,16 @@ class CreateUserServiceTest {
         @Mock
         private UserMapper userMapper;
 
+        @Mock
+        private BCryptPasswordEncoder passwordEncoder;
+
         @InjectMocks
         private CreateUserService createUserService;
 
         @BeforeEach
         void setUp() {
                 // Reset mocks before each test
-                reset(userRepository, userMapper);
+                reset(userRepository, userMapper, passwordEncoder);
         }
 
         @Test
@@ -52,12 +56,12 @@ class CreateUserServiceTest {
                                 .password("kadymo123")
                                 .build();
 
-                when(userRepository.existsUserByName(userDto.getName())).thenReturn(false);
+                when(userRepository.existsUserByUsername(userDto.getName())).thenReturn(false);
                 when(userRepository.existsUserByLogin(userDto.getLogin())).thenReturn(false);
 
                 User savedUser = User.builder()
                                 .id(UUID.randomUUID())
-                                .name(userDto.getName())
+                                .username(userDto.getName())
                                 .login(userDto.getLogin())
                                 .password(userDto.getPassword())
                                 .build();
@@ -66,7 +70,7 @@ class CreateUserServiceTest {
 
                 UserDto expectedUserDto = UserDto.builder()
                                 .id(savedUser.getId())
-                                .name(savedUser.getName())
+                                .name(savedUser.getUsername())
                                 .login(savedUser.getLogin())
                                 .password(savedUser.getPassword())
                                 .build();
@@ -85,7 +89,7 @@ class CreateUserServiceTest {
                 ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
                 verify(userRepository).save(userCaptor.capture());
                 User userPassedToSave = userCaptor.getValue();
-                assertThat(userPassedToSave.getName()).isEqualTo("kadymo");
+                assertThat(userPassedToSave.getUsername()).isEqualTo("kadymo");
         }
 
         @Test
@@ -96,7 +100,7 @@ class CreateUserServiceTest {
                                 .login("kadymo@email.com")
                                 .build();
 
-                when(userRepository.existsUserByName("kadymo")).thenReturn(true);
+                when(userRepository.existsUserByUsername("kadymo")).thenReturn(true);
 
                 // Act
                 UsernameExistsException exception = assertThrows(UsernameExistsException.class, () -> {
@@ -116,7 +120,7 @@ class CreateUserServiceTest {
                                 .login("kadymo@email.com")
                                 .build();
 
-                when(userRepository.existsUserByName("kadymo")).thenReturn(false);
+                when(userRepository.existsUserByUsername("kadymo")).thenReturn(false);
                 when(userRepository.existsUserByLogin("kadymo@email.com")).thenReturn(true);
 
                 // Act
@@ -146,33 +150,33 @@ class CreateUserServiceTest {
 
                 List<UserDto> userDtos = List.of(firstUserDto, secondUserDto);
 
-                when(userRepository.existsUserByName("kadymo")).thenReturn(false);
-                when(userRepository.existsUserByName("heisenberg")).thenReturn(false);
+                when(userRepository.existsUserByUsername("kadymo")).thenReturn(false);
+                when(userRepository.existsUserByUsername("heisenberg")).thenReturn(false);
 
                 User firstSavedUser = User.builder()
                                 .id(UUID.randomUUID())
-                                .name(firstUserDto.getName())
+                                .username(firstUserDto.getName())
                                 .login(firstUserDto.getLogin())
                                 .password(firstUserDto.getPassword())
                                 .build();
 
                 User secondSavedUser = User.builder()
                                 .id(UUID.randomUUID())
-                                .name(secondUserDto.getName())
+                                .username(secondUserDto.getName())
                                 .login(secondUserDto.getLogin())
                                 .password(secondUserDto.getPassword())
                                 .build();
 
                 UserDto firstMappedDto = UserDto.builder()
                                 .id(firstSavedUser.getId())
-                                .name(firstSavedUser.getName())
+                                .name(firstSavedUser.getUsername())
                                 .login(firstSavedUser.getLogin())
                                 .password(firstSavedUser.getPassword())
                                 .build();
 
                 UserDto secondMappedDto = UserDto.builder()
                                 .id(secondSavedUser.getId())
-                                .name(secondSavedUser.getName())
+                                .name(secondSavedUser.getUsername())
                                 .login(secondSavedUser.getLogin())
                                 .password(secondSavedUser.getPassword())
                                 .build();
@@ -228,10 +232,10 @@ class CreateUserServiceTest {
 
                 List<UserDto> userDtos = List.of(firstUserDto, secondUserDto);
 
-                when(userRepository.existsUserByName("kadymo")).thenReturn(false);
+                when(userRepository.existsUserByUsername("kadymo")).thenReturn(false);
                 when(userRepository.existsUserByLogin("kadymo@email.com")).thenReturn(false);
 
-                when(userRepository.existsUserByName("heisenberg")).thenReturn(true);
+                when(userRepository.existsUserByUsername("heisenberg")).thenReturn(true);
 
                 // Act
                 UsernameExistsException exception = assertThrows(UsernameExistsException.class, () -> {

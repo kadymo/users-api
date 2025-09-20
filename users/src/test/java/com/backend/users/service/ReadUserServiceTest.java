@@ -46,7 +46,7 @@ public class ReadUserServiceTest {
         UUID id = UUID.randomUUID();
         User user = User.builder()
                 .id(id)
-                .name("jvictor")
+                .username("jvictor")
                 .login("jvictorr@email.com")
                 .password("jvictor123")
                 .build();

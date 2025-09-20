@@ -71,7 +71,7 @@ public class UpdateUserServiceTest {
 
                 User existingUser = User.builder()
                                 .id(id)
-                                .name("pessoatest")
+                                .username("pessoatest")
                                 .login("pessoa@email.com")
                                 .build();
 
@@ -98,7 +98,7 @@ public class UpdateUserServiceTest {
 
                 User existingUser = User.builder()
                                 .id(id)
-                                .name("pessoatest")
+                                .username("pessoatest")
                                 .login("victorpessoa@email.com")
                                 .build();
 
