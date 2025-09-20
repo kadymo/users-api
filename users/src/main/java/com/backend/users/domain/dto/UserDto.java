@@ -1,12 +1,10 @@
 package com.backend.users.domain.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import com.backend.users.domain.enums.UserRole;
+import lombok.*;
 import jakarta.validation.constraints.Email;
 
-import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -30,9 +28,5 @@ public class UserDto {
     @Schema(description = "Password for authentication", example = "securePassword123", required = true)
     private String password;
 
-    @Schema(description = "Timestamp when the user was created", example = "2024-01-15T10:30:00")
-    private LocalDateTime createdAt;
-
-    @Schema(description = "Timestamp when the user was last updated", example = "2024-01-15T14:45:00")
-    private LocalDateTime updatedAt;
+    private List<UserRole> roles;
 }
