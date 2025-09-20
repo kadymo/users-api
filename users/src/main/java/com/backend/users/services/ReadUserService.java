@@ -34,7 +34,7 @@ public class ReadUserService {
     }
 
     public ResponseEntity<UserDto> getUserById(UUID id) {
-        Optional<User> userOptional = userRepository.findUserById(id);
+        Optional<User> userOptional = userRepository.findById(id);
 
         if (userOptional.isEmpty()) {
             throw new UserNotFoundException("User not found with id: " + id);
@@ -45,11 +45,11 @@ public class ReadUserService {
         return ResponseEntity.ok(userDto);
     }
 
-    public ResponseEntity<UserDto> getUserByUsername(String username) {
-        Optional<User> userOptional = userRepository.findUserByUsername(username);
+    public ResponseEntity<UserDto> getUserByName(String name) {
+        Optional<User> userOptional = userRepository.findUserByName(name);
 
         if (userOptional.isEmpty()) {
-            throw new UserNotFoundException("User not found with username: " + username);
+            throw new UserNotFoundException("User not found with name: " + name);
         }
 
         User user = userOptional.get();
@@ -57,11 +57,11 @@ public class ReadUserService {
         return ResponseEntity.ok(userDto);
     }
 
-    public ResponseEntity<UserDto> getUserByEmail(String email) {
-        Optional<User> userOptional = userRepository.findUserByEmail(email);
+    public ResponseEntity<UserDto> getUserByLogin(String login) {
+        Optional<User> userOptional = userRepository.findUserByLogin(login);
 
         if (userOptional.isEmpty()) {
-            throw new UserNotFoundException("User not found with email: " + email);
+            throw new UserNotFoundException("User not found with login: " + login);
         }
 
         User user = userOptional.get();

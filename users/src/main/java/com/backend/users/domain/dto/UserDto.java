@@ -1,8 +1,11 @@
 package com.backend.users.domain.dto;
 
 import com.backend.users.domain.enums.UserRole;
-import lombok.*;
 import jakarta.validation.constraints.Email;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 import java.util.UUID;
@@ -19,11 +22,10 @@ public class UserDto {
     private UUID id;
 
     @Schema(description = "Username for login", example = "johndoe", required = true)
-    private String username;
+    private String name;
 
-    @Email(message = "Email should be valid")
     @Schema(description = "Email address of the user", example = "john.doe@example.com", required = true)
-    private String email;
+    private String login;
 
     @Schema(description = "Password for authentication", example = "securePassword123", required = true)
     private String password;

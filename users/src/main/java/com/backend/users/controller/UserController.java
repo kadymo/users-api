@@ -18,6 +18,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/users")
@@ -63,9 +64,9 @@ public class UserController {
                         @ApiResponse(responseCode = "404", description = "User not found")
         })
         @GetMapping("/username/{username}")
-        public ResponseEntity<UserDto> getByUsername(
-                        @Parameter(description = "Username of the user to be retrieved", required = true, example = "johndoe") @PathVariable String username) {
-                return readUserService.getUserByUsername(username);
+        public ResponseEntity<UserDto> getByName(
+                        @Parameter(description = "Name of the user to be retrieved", required = true, example = "John Doe") @PathVariable String name) {
+                return readUserService.getUserByName(name);
         }
 
         @Operation(summary = "Get user by email", description = "Retrieves a user by their email address")
@@ -74,9 +75,9 @@ public class UserController {
                         @ApiResponse(responseCode = "404", description = "User not found")
         })
         @GetMapping("/email/{email}")
-        public ResponseEntity<UserDto> getByEmail(
-                        @Parameter(description = "Email address of the user to be retrieved", required = true, example = "john.doe@example.com") @PathVariable String email) {
-                return readUserService.getUserByEmail(email);
+        public ResponseEntity<UserDto> getByLogin(
+                        @Parameter(description = "Login of the user to be retrieved", required = true, example = "john.doe@example.com") @PathVariable String login) {
+                return readUserService.getUserByLogin(login);
         }
 
         @Operation(summary = "Delete user by ID", description = "Deletes a specific user by their unique identifier")

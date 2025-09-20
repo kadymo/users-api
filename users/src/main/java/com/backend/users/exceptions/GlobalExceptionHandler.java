@@ -28,9 +28,9 @@ public class GlobalExceptionHandler {
         return buildResponse(ex.getMessage(), HttpStatus.NOT_FOUND);
     }
 
-    @ExceptionHandler(EmailExistsException.class)
+    @ExceptionHandler(LoginExistsException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public ResponseEntity<Map<String, Object>> handleEmailExistsException(EmailExistsException ex) {
+    public ResponseEntity<Map<String, Object>> handleLoginExistsException(LoginExistsException ex) {
         return buildResponse(ex.getMessage(), HttpStatus.CONFLICT);
     }
 
