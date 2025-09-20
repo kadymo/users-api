@@ -5,10 +5,9 @@ import com.backend.users.services.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,7 +23,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/users")
 @Tag(name = "User Management", description = "APIs for managing users")
 public class UserController {
-
         @Autowired
         private CreateUserService createUserService;
 
@@ -81,32 +79,6 @@ public class UserController {
                 return readUserService.getUserByEmail(email);
         }
 
-        @Operation(summary = "Create a new user", description = "Creates a new user with the provided details")
-        @ApiResponses({
-                        @ApiResponse(responseCode = "201", description = "User created successfully", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UserDto.class))),
-                        @ApiResponse(responseCode = "400", description = "Invalid input or username/email already exists"),
-                        @ApiResponse(responseCode = "409", description = "Username or email already in use")
-        })
-
-        @PostMapping
-        public ResponseEntity<UserDto> createUser(
-                        @Parameter(description = "User object to be created", required = true) @RequestBody UserDto user) {
-                UserDto createdUser = createUserService.createUser(user);
-
-                URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                                .path("/users/{id}")
-                                .buildAndExpand(createdUser.getId())
-                                .toUri();
-
-                return ResponseEntity.created(location).body(createdUser);
-        }
-
-        @PostMapping("/all")
-        public ResponseEntity<List<UserDto>> createMultipleUsers(@RequestBody List<UserDto> users) {
-                List<UserDto> createdUsers = createUserService.createMultipleUsers(users);
-                return ResponseEntity.ok(createdUsers);
-        }
-
         @Operation(summary = "Delete user by ID", description = "Deletes a specific user by their unique identifier")
         @ApiResponses({
                         @ApiResponse(responseCode = "204", description = "User deleted successfully"),
@@ -114,6 +86,7 @@ public class UserController {
         })
 
         @DeleteMapping("/{id}")
+        @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_USER')")
         public ResponseEntity<Void> deleteUser(
                         @Parameter(description = "UUID of the user to be deleted", required = true, example = "123e4567-e89b-12d3-a456-426614174000") @PathVariable UUID id) {
                 deleteService.delete(id);
@@ -127,6 +100,7 @@ public class UserController {
         })
 
         @DeleteMapping("/batch")
+        @PreAuthorize("hasRole('ROLE_ADMIN')")
         public ResponseEntity<Void> deleteMultipleUsers(
                         @Parameter(description = "List of user UUIDs to be deleted", required = true) @RequestBody List<UUID> ids) {
                 deleteService.deleteMultiple(ids);
@@ -142,6 +116,7 @@ public class UserController {
         })
 
         @PutMapping("/{id}")
+        @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_USER')")
         public ResponseEntity<UserDto> updateUser(
                         @Parameter(description = "UUID of the user to be updated", required = true, example = "123e4567-e89b-12d3-a456-426614174000") @PathVariable UUID id,
                         @Parameter(description = "Updated user object", required = true) @RequestBody UserDto userDto) {
@@ -158,6 +133,7 @@ public class UserController {
         })
 
         @PatchMapping("/{id}")
+        @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_USER')")
         public ResponseEntity<UserDto> partialUpdateUser(
                         @Parameter(description = "UUID of the user to be updated", required = true, example = "123e4567-e89b-12d3-a456-426614174000") @PathVariable UUID id,
                         @Parameter(description = "User object with fields to update", required = true) @RequestBody UserDto userDto) {
@@ -172,6 +148,7 @@ public class UserController {
         })
 
         @PutMapping("/batch")
+        @PreAuthorize("hasRole('ROLE_ADMIN')")
         public ResponseEntity<List<UserDto>> updateAllUsers(
                         @Parameter(description = "List of user objects to be updated", required = true) @RequestBody List<UserDto> users) {
                 List<UserDto> updatedUsers = updateUserService.updateAllUsers(users);
@@ -185,6 +162,7 @@ public class UserController {
         })
 
         @PatchMapping("/batch")
+        @PreAuthorize("hasRole('ROLE_ADMIN')")
         public ResponseEntity<List<UserDto>> partialUpdateAllUsers(
                         @Parameter(description = "List of user objects with fields to update", required = true) @RequestBody List<UserDto> users) {
                 List<UserDto> updatedUsers = updateUserService.partialUpdateAllUsers(users);
