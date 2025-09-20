@@ -72,9 +72,9 @@ public class UserController {
         })
 
         @GetMapping("/username/{username}")
-        public ResponseEntity<UserDto> getByUsername(
-                        @Parameter(description = "Username of the user to be retrieved", required = true, example = "johndoe") @PathVariable String username) {
-                return readUserService.getUserByUsername(username);
+        public ResponseEntity<UserDto> getByName(
+                        @Parameter(description = "Name of the user to be retrieved", required = true, example = "John Doe") @PathVariable String name) {
+                return readUserService.getUserByName(name);
         }
 
         // Get user by email
@@ -85,9 +85,9 @@ public class UserController {
         })
 
         @GetMapping("/email/{email}")
-        public ResponseEntity<UserDto> getByEmail(
-                        @Parameter(description = "Email address of the user to be retrieved", required = true, example = "john.doe@example.com") @PathVariable String email) {
-                return readUserService.getUserByEmail(email);
+        public ResponseEntity<UserDto> getByLogin(
+                        @Parameter(description = "Login of the user to be retrieved", required = true, example = "john.doe@example.com") @PathVariable String login) {
+                return readUserService.getUserByLogin(login);
         }
 
         // Create a new user

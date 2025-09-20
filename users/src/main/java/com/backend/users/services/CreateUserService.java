@@ -25,17 +25,17 @@ public class CreateUserService {
 
     @Transactional
     public UserDto createUser(UserDto userDto) {
-        if (userRepository.existsUserByUsername(userDto.getUsername())) {
+        if (userRepository.existsUserByName(userDto.getName())) {
             throw new UsernameExistsException("Username is already in use");
         }
 
-        if (userRepository.existsUserByEmail(userDto.getEmail())) {
-            throw new EmailExistsException("Email is already in use");
+        if (userRepository.existsUserByLogin(userDto.getLogin())) {
+            throw new LoginExistsException("Login is already in use");
         }
 
         User newUser = User.builder()
-                .email(userDto.getEmail())
-                .username(userDto.getUsername())
+                .login(userDto.getLogin())
+                .name(userDto.getName())
                 .password(userDto.getPassword())
                 .build();
 
@@ -56,28 +56,28 @@ public class CreateUserService {
 
         for (UserDto userDto : userDtos) {
 
-            if (userDto.getUsername() == null || userDto.getEmail() == null || userDto.getPassword() == null) {
+            if (userDto.getName() == null || userDto.getLogin() == null || userDto.getPassword() == null) {
                 throw new InvalidFieldException("Attributes cannot be null");
             }
 
-            if (userDto.getUsername().isBlank() || userDto.getEmail().isBlank() || userDto.getPassword().isBlank()) {
+            if (userDto.getName().isBlank() || userDto.getLogin().isBlank() || userDto.getPassword().isBlank()) {
                 throw new InvalidFieldException("Attributes cannot be blank");
             }
 
-            if (userRepository.existsUserByUsername(userDto.getUsername())) {
+            if (userRepository.existsUserByName(userDto.getName())) {
                 throw new UsernameExistsException("Username is already in use");
             }
 
-            if (userRepository.existsUserByEmail(userDto.getEmail())) {
-                throw new EmailExistsException("Email is already in use");
+            if (userRepository.existsUserByLogin(userDto.getLogin())) {
+                throw new LoginExistsException("Login is already in use");
             }
         }
 
         // Persistence
         for (UserDto userDto : userDtos) {
             User newUser = User.builder()
-                    .username(userDto.getUsername())
-                    .email(userDto.getEmail())
+                    .name(userDto.getName())
+                    .login(userDto.getLogin())
                     .password(userDto.getPassword())
                     .build();
 
