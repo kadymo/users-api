@@ -1,5 +1,6 @@
 package com.backend.users.config;
 
+import com.backend.users.domain.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -28,6 +29,10 @@ public class JwtUtil {
         return extractClaim(token, Claims::getSubject);
     }
 
+    public String extractLogin(String token) {
+        return extractClaim(token, Claims::getSubject);
+    }
+
     public Date extractExpiration(String token) {
         return extractClaim(token, Claims::getExpiration);
     }
@@ -47,8 +52,14 @@ public class JwtUtil {
 
     public String generateToken(UserDetails userDetails) {
         Map<String, Object> claims = new HashMap<>();
-        claims.put("roles", userDetails.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList());
 
+        if (userDetails instanceof User) {
+            User user = (User) userDetails;
+            claims.put("login", user.getLogin());
+            return createToken(claims, user.getLogin());
+        }
+
+        claims.put("roles", userDetails.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList());
         return createToken(claims, userDetails.getUsername());
     }
 
@@ -60,6 +71,13 @@ public class JwtUtil {
     }
 
     public boolean validateToken(String token, UserDetails userDetails) {
+        final String loginInToken = extractLogin(token);
+        final String loginInDetails = ((User) userDetails).getLogin();
+
+        if (userDetails instanceof User) {
+            return (loginInToken.equals(loginInDetails) && !isTokenExpired(token));
+        }
+
         final String username = extractUsername(token);
         return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
     }

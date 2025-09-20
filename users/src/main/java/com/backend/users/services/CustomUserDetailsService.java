@@ -1,6 +1,6 @@
 package com.backend.users.services;
 
-import com.backend.users.exceptions.EmailExistsException;
+import com.backend.users.domain.User;
 import com.backend.users.repository.UserRepository;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -17,6 +17,7 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String login) throws UsernameNotFoundException {
-        return userRepository.findUserByEmail(login).orElseThrow(() -> new UsernameNotFoundException("User not found with login: " + login));
+        User user = userRepository.findUserByLogin(login).orElseThrow(() -> new UsernameNotFoundException("User not found with login: " + login));
+        return user;
     }
 }

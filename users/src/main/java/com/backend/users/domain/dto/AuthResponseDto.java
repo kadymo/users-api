@@ -7,6 +7,6 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AuthResponseDto {
-    private String username;
+    private String login;
     private String token;
 }
