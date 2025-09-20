@@ -12,10 +12,10 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.InjectMocks;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.http.ResponseEntity;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-@SpringBootTest
+@ExtendWith(SpringExtension.class)
 public class ReadUserServiceTest {
 
     @Mock
@@ -42,7 +42,6 @@ public class ReadUserServiceTest {
 
     @Test
     void getUserById_shouldReturnUser_whenUserExists() {
-
         // Arrange
         UUID id = UUID.randomUUID();
         User user = User.builder()
@@ -74,7 +73,6 @@ public class ReadUserServiceTest {
 
     @Test
     void getUserById_shouldThrowException_whenUserDoesNotExist() {
-
         // Arrange
         UUID id = UUID.randomUUID();
         when(userRepository.findById(id)).thenReturn(Optional.empty());
