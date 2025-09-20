@@ -16,8 +16,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.InjectMocks;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.http.ResponseEntity;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
@@ -26,7 +24,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @SpringBootTest
-@ExtendWith(MockitoExtension.class)
 public class ReadUserServiceTest {
 
     @Mock
@@ -50,15 +47,15 @@ public class ReadUserServiceTest {
         UUID id = UUID.randomUUID();
         User user = User.builder()
                 .id(id)
-                .username("jvictor")
-                .email("jvictorr@email.com")
+                .name("jvictor")
+                .login("jvictorr@email.com")
                 .password("jvictor123")
                 .build();
 
         UserDto userDto = UserDto.builder()
                 .id(id)
-                .username("victorp")
-                .email("victorp@email.com")
+                .name("victorp")
+                .login("victorp@email.com")
                 .password("victorp123")
                 .build();
 

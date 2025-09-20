@@ -6,7 +6,7 @@ import com.backend.users.domain.mapper.UserMapper;
 import com.backend.users.repository.UserRepository;
 import com.backend.users.services.UpdateUserService;
 import com.backend.users.exceptions.UserNotFoundException;
-import com.backend.users.exceptions.EmailExistsException;
+import com.backend.users.exceptions.LoginExistsException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,92 +24,92 @@ import static org.mockito.Mockito.*;
 @SpringBootTest
 public class UpdateUserServiceTest {
 
-    @Mock
-    private UserRepository userRepository;
+        @Mock
+        private UserRepository userRepository;
 
-    @Mock
-    private UserMapper userMapper;
+        @Mock
+        private UserMapper userMapper;
 
-    @InjectMocks
-    private UpdateUserService updateUserService;
+        @InjectMocks
+        private UpdateUserService updateUserService;
 
-    @BeforeEach
-    void setUp() {
-        reset(userRepository, userMapper);
-    }
+        @BeforeEach
+        void setUp() {
+                reset(userRepository, userMapper);
+        }
 
-    @Test
-    void updateUser_shouldThrowException_whenUserDoesNotExist() {
-        // Arrange
-        UUID id = UUID.randomUUID();
-        UserDto userDto = UserDto.builder()
-                .username("jvictorTest")
-                .build();
+        @Test
+        void updateUser_shouldThrowException_whenUserDoesNotExist() {
+                // Arrange
+                UUID id = UUID.randomUUID();
+                UserDto userDto = UserDto.builder()
+                                .name("jvictorTest")
+                                .build();
 
-        when(userRepository.findById(id)).thenReturn(Optional.empty());
+                when(userRepository.findById(id)).thenReturn(Optional.empty());
 
-        // Act
-        UserNotFoundException exception = assertThrows(UserNotFoundException.class,
-                () -> updateUserService.updateUser(id, userDto));
+                // Act
+                UserNotFoundException exception = assertThrows(UserNotFoundException.class,
+                                () -> updateUserService.updateUser(id, userDto));
 
-        // Assert
-        assertThat(exception.getMessage()).isEqualTo("User not found");
-        verify(userRepository).findById(id);
-        verify(userRepository, never()).save(any(User.class));
-    }
+                // Assert
+                assertThat(exception.getMessage()).isEqualTo("User not found");
+                verify(userRepository).findById(id);
+                verify(userRepository, never()).save(any(User.class));
+        }
 
-    @Test
-    void updateUser_shouldUpdateUser_whenUserAlreadyExists() {
-        // Arrange
-        UUID id = UUID.randomUUID();
-        UserDto updateDto = UserDto.builder()
-                .username("pessoatest")
-                .email("pessoatest@email.com")
-                .build();
+        @Test
+        void updateUser_shouldUpdateUser_whenUserAlreadyExists() {
+                // Arrange
+                UUID id = UUID.randomUUID();
+                UserDto updateDto = UserDto.builder()
+                                .name("pessoatest")
+                                .login("pessoatest@email.com")
+                                .build();
 
-        User existingUser = User.builder()
-                .id(id)
-                .username("pessoatest")
-                .email("pessoa@email.com")
-                .build();
+                User existingUser = User.builder()
+                                .id(id)
+                                .name("pessoatest")
+                                .login("pessoa@email.com")
+                                .build();
 
-        when(userRepository.findById(id)).thenReturn(Optional.of(existingUser));
-        when(userRepository.existsUserByEmail("pessoatest@email.com")).thenReturn(false);
-        when(userMapper.toUser(any(UserDto.class))).thenReturn(existingUser);
+                when(userRepository.findById(id)).thenReturn(Optional.of(existingUser));
+                when(userRepository.existsUserByLogin("pessoatest@email.com")).thenReturn(false);
+                when(userMapper.toUser(any(UserDto.class))).thenReturn(existingUser);
 
-        // Act
-        updateUserService.updateUser(id, updateDto);
+                // Act
+                updateUserService.updateUser(id, updateDto);
 
-        // Assert
-        verify(userRepository).findById(id);
-        verify(userRepository).existsUserByEmail("pessoatest@email.com");
-        verify(userRepository).save(existingUser);
-    }
+                // Assert
+                verify(userRepository).findById(id);
+                verify(userRepository).existsUserByLogin("pessoatest@email.com");
+                verify(userRepository).save(existingUser);
+        }
 
-    @Test
-    void updateUser_shouldThrowException_whenEmailAlreadyExists() {
-        // Arrange
-        UUID id = UUID.randomUUID();
-        UserDto updateDto = UserDto.builder()
-                .email("pessoatest@email.com")
-                .build();
+        @Test
+        void updateUser_shouldThrowException_whenLoginAlreadyExists() {
+                // Arrange
+                UUID id = UUID.randomUUID();
+                UserDto updateDto = UserDto.builder()
+                                .login("pessoatest@email.com")
+                                .build();
 
-        User existingUser = User.builder()
-                .id(id)
-                .username("pessoatest")
-                .email("victorpessoa@email.com")
-                .build();
+                User existingUser = User.builder()
+                                .id(id)
+                                .name("pessoatest")
+                                .login("victorpessoa@email.com")
+                                .build();
 
-        when(userRepository.findById(id)).thenReturn(Optional.of(existingUser));
-        when(userRepository.existsUserByEmail("pessoatest@email.com")).thenReturn(true);
+                when(userRepository.findById(id)).thenReturn(Optional.of(existingUser));
+                when(userRepository.existsUserByLogin("pessoatest@email.com")).thenReturn(true);
 
-        // Act & Assert
-        EmailExistsException exception = assertThrows(EmailExistsException.class,
-                () -> updateUserService.updateUser(id, updateDto));
+                // Act & Assert
+                LoginExistsException exception = assertThrows(LoginExistsException.class,
+                                () -> updateUserService.updateUser(id, updateDto));
 
-        assertThat(exception.getMessage()).isEqualTo("Email already exists");
-        verify(userRepository).findById(id);
-        verify(userRepository).existsUserByEmail("pessoatest@email.com");
-        verify(userRepository, never()).save(any(User.class));
-    }
+                assertThat(exception.getMessage()).isEqualTo("Login already exists");
+                verify(userRepository).findById(id);
+                verify(userRepository).existsUserByLogin("pessoatest@email.com");
+                verify(userRepository, never()).save(any(User.class));
+        }
 }

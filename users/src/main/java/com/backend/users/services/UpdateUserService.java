@@ -28,20 +28,20 @@ public class UpdateUserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
-        if (updateDto.getUsername() != null && !updateDto.getUsername().isBlank()) {
-            if (userRepository.existsUserByUsername(updateDto.getUsername())
-                    && !updateDto.getUsername().equals(user.getUsername())) {
+        if (updateDto.getName() != null && !updateDto.getName().isBlank()) {
+            if (userRepository.existsUserByName(updateDto.getName())
+                    && !updateDto.getName().equals(user.getName())) {
                 throw new UsernameExistsException("Username already exists");
             }
-            user.setUsername(updateDto.getUsername());
+            user.setName(updateDto.getName());
         }
 
-        if (updateDto.getEmail() != null && !updateDto.getEmail().isBlank()) {
-            if (userRepository.existsUserByEmail(updateDto.getEmail())
-                    && !updateDto.getEmail().equals(user.getEmail())) {
-                throw new EmailExistsException("Email already exists");
+        if (updateDto.getLogin() != null && !updateDto.getLogin().isBlank()) {
+            if (userRepository.existsUserByLogin(updateDto.getLogin())
+                    && !updateDto.getLogin().equals(user.getLogin())) {
+                throw new LoginExistsException("Login already exists");
             }
-            user.setEmail(updateDto.getEmail());
+            user.setLogin(updateDto.getLogin());
         }
 
         if (updateDto.getPassword() != null && !updateDto.getPassword().isBlank()) {
@@ -60,21 +60,21 @@ public class UpdateUserService {
 
         boolean hasChanges = false;
 
-        if (updateDto.getUsername() != null && !updateDto.getUsername().isBlank()
-                && !updateDto.getUsername().equals(user.getUsername())) {
-            if (userRepository.existsUserByUsername(updateDto.getUsername())) {
+        if (updateDto.getName() != null && !updateDto.getName().isBlank()
+                && !updateDto.getName().equals(user.getName())) {
+            if (userRepository.existsUserByName(updateDto.getName())) {
                 throw new UsernameExistsException("Username already exists");
             }
-            user.setUsername(updateDto.getUsername());
+            user.setName(updateDto.getName());
             hasChanges = true;
         }
 
-        if (updateDto.getEmail() != null && !updateDto.getEmail().isBlank()
-                && !updateDto.getEmail().equals(user.getEmail())) {
-            if (userRepository.existsUserByEmail(updateDto.getEmail())) {
-                throw new EmailExistsException("Email already exists");
+        if (updateDto.getLogin() != null && !updateDto.getLogin().isBlank()
+                && !updateDto.getLogin().equals(user.getLogin())) {
+            if (userRepository.existsUserByLogin(updateDto.getLogin())) {
+                throw new LoginExistsException("Login already exists");
             }
-            user.setEmail(updateDto.getEmail());
+            user.setLogin(updateDto.getLogin());
             hasChanges = true;
         }
 
@@ -108,20 +108,20 @@ public class UpdateUserService {
             User user = userRepository.findById(userId)
                     .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userId));
 
-            if (userDto.getUsername() != null && !userDto.getUsername().isBlank()) {
-                if (userRepository.existsUserByUsername(userDto.getUsername())
-                        && !userDto.getUsername().equals(user.getUsername())) {
+            if (userDto.getName() != null && !userDto.getName().isBlank()) {
+                if (userRepository.existsUserByName(userDto.getName())
+                        && !userDto.getName().equals(user.getName())) {
                     throw new UsernameExistsException("Username already exists");
                 }
-                user.setUsername(userDto.getUsername());
+                user.setName(userDto.getName());
             }
 
-            if (userDto.getEmail() != null && !userDto.getEmail().isBlank()) {
-                if (userRepository.existsUserByEmail(userDto.getEmail())
-                        && !userDto.getEmail().equals(user.getEmail())) {
-                    throw new EmailExistsException("Email already exists");
+            if (userDto.getLogin() != null && !userDto.getLogin().isBlank()) {
+                if (userRepository.existsUserByLogin(userDto.getLogin())
+                        && !userDto.getLogin().equals(user.getLogin())) {
+                    throw new LoginExistsException("Login already exists");
                 }
-                user.setEmail(userDto.getEmail());
+                user.setLogin(userDto.getLogin());
             }
 
             if (userDto.getPassword() != null && !userDto.getPassword().isBlank()) {
@@ -156,21 +156,21 @@ public class UpdateUserService {
 
             boolean hasChanges = false;
 
-            if (userDto.getUsername() != null && !userDto.getUsername().isBlank()
-                    && !userDto.getUsername().equals(user.getUsername())) {
-                if (userRepository.existsUserByUsername(userDto.getUsername())) {
+            if (userDto.getName() != null && !userDto.getName().isBlank()
+                    && !userDto.getName().equals(user.getName())) {
+                if (userRepository.existsUserByName(userDto.getName())) {
                     throw new UsernameExistsException("Username already exists");
                 }
-                user.setUsername(userDto.getUsername());
+                user.setName(userDto.getName());
                 hasChanges = true;
             }
 
-            if (userDto.getEmail() != null && !userDto.getEmail().isBlank()
-                    && !userDto.getEmail().equals(user.getEmail())) {
-                if (userRepository.existsUserByEmail(userDto.getEmail())) {
-                    throw new EmailExistsException("Email already exists");
+            if (userDto.getLogin() != null && !userDto.getLogin().isBlank()
+                    && !userDto.getLogin().equals(user.getLogin())) {
+                if (userRepository.existsUserByLogin(userDto.getLogin())) {
+                    throw new LoginExistsException("Login already exists");
                 }
-                user.setEmail(userDto.getEmail());
+                user.setLogin(userDto.getLogin());
                 hasChanges = true;
             }
 
