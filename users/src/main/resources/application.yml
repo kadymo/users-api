@@ -2,11 +2,11 @@ spring:
   application:
     name: users
   datasource:
-    url: jdbc:mysql://localhost:3306/sd3?useSSL=false&&serverTimezone=UTC
-    username: root
-    password: senha22
+    url: jdbc:mysql://127.0.0.1:3307/sd3db?allowPublicKeyRetrieval=true&useSSL=false
+    username: user_api
+    password: 12345678
     driver-class-name: com.mysql.cj.jdbc.Driver
-    
+
   jpa:
     hibernate:
       ddl-auto: update
