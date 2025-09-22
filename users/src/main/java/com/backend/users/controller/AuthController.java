@@ -5,6 +5,13 @@ import com.backend.users.domain.dto.AuthRequestDto;
 import com.backend.users.domain.dto.AuthResponseDto;
 import com.backend.users.domain.dto.UserDto;
 import com.backend.users.services.CreateUserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -25,6 +32,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/auth")
+@Tag(name = "Authentication", description = "APIs for user authentication and registration")
 public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final UserDetailsService userDetailsService;
@@ -38,8 +46,27 @@ public class AuthController {
         this.jwtUtil = jwtUtil;
     }
 
+    @Operation(
+            summary = "User login",
+            description = "Authenticates a user and returns a JWT token"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Login successful",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = AuthResponseDto.class))
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Invalid credentials"
+            )
+    })
     @PostMapping("/login")
-    public ResponseEntity<?> createAuthenticationToken(@RequestBody AuthRequestDto requestDto) {
+    public ResponseEntity<?> createAuthenticationToken(
+            @Parameter(description = "User credentials", required = true)
+            @RequestBody AuthRequestDto requestDto) {
+
         try {
             authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(requestDto.getLogin(), requestDto.getPassword()));
         } catch (BadCredentialsException e) {
@@ -55,8 +82,30 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
+    @Operation(
+            summary = "Register new user",
+            description = "Creates a new user account. Default role is ROLE_USER if not specified"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "User created successfully",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = UserDto.class))
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid input"
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Username or login already exists"
+            )
+    })
     @PostMapping("/register")
-    public ResponseEntity<UserDto> registerUser(@RequestBody UserDto registerRequest) {
+    public ResponseEntity<UserDto> registerUser(
+            @Parameter(description = "User details for registration", required = true)
+            @RequestBody UserDto registerRequest) {
 
         UserDto registeredUser = createUserService.createUser(registerRequest);
 
@@ -68,9 +117,32 @@ public class AuthController {
         return ResponseEntity.created(location).body(registeredUser);
     }
 
+    @Operation(
+            summary = "Register multiple users",
+            description = "Creates multiple user accounts. Requires ROLE_ADMIN permission"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Users created successfully",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = UserDto.class))
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid input"
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied - requires ROLE_ADMIN"
+            )
+    })
     @PostMapping("/register/all")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<List<UserDto>> registerUsers(@RequestBody List<UserDto> registersRequest) {
+    public ResponseEntity<List<UserDto>> registerUsers(
+            @Parameter(description = "List of user details for registration", required = true)
+            @RequestBody List<UserDto> registersRequest) {
+
         List<UserDto> createdUsers = createUserService.createMultipleUsers(registersRequest);
         return ResponseEntity.ok(createdUsers);
     }

@@ -21,10 +21,12 @@ jwt:
 springdoc:
   api-docs:
     path: /api-docs
+    enabled: true
   swagger-ui:
     path: /swagger-ui.html
     enabled: true
     tags-sorter: alpha
     operations-sorter: alpha
     display-request-duration: true
-
+    doc-expansion: none
+    filter: true
