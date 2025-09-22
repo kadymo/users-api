@@ -1,10 +1,13 @@
 package com.backend.users.domain.dto;
 
+import com.backend.users.domain.enums.UserRole;
+import jakarta.validation.constraints.Email;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
 import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -26,4 +29,6 @@ public class UserDto {
 
     @Schema(description = "Password for authentication", example = "securePassword123", required = true)
     private String password;
+
+    private List<UserRole> roles;
 }

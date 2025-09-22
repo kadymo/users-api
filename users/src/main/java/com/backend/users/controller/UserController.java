@@ -5,10 +5,9 @@ import com.backend.users.services.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,7 +24,6 @@ import jakarta.validation.Valid;
 @RequestMapping("/users")
 @Tag(name = "User Management", description = "APIs for managing users")
 public class UserController {
-
         @Autowired
         private CreateUserService createUserService;
 
@@ -38,93 +36,50 @@ public class UserController {
         @Autowired
         private UpdateUserService updateUserService;
 
-        // Get all users
         @Operation(summary = "Get all users", description = "Retrieves a list of all users in the system")
         @ApiResponses({
                         @ApiResponse(responseCode = "200", description = "Successfully retrieved all users", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UserDto.class))),
                         @ApiResponse(responseCode = "500", description = "Internal server error")
         })
-
         @GetMapping
         public ResponseEntity<List<UserDto>> getAllUsers() {
                 return readUserService.getAllUsers();
         }
 
-        // Get user by ID
         @Operation(summary = "Get user by ID", description = "Retrieves a specific user by their unique identifier")
         @ApiResponses({
                         @ApiResponse(responseCode = "200", description = "User found successfully", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UserDto.class))),
                         @ApiResponse(responseCode = "404", description = "User not found"),
                         @ApiResponse(responseCode = "400", description = "Invalid ID format")
         })
-
         @GetMapping("/{id}")
         public ResponseEntity<UserDto> getById(
                         @Parameter(description = "UUID of the user to be retrieved", required = true, example = "123e4567-e89b-12d3-a456-426614174000") @PathVariable UUID id) {
                 return readUserService.getUserById(id);
         }
 
-        // Get user by username
         @Operation(summary = "Get user by username", description = "Retrieves a user by their username")
         @ApiResponses({
                         @ApiResponse(responseCode = "200", description = "User found successfully", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UserDto.class))),
                         @ApiResponse(responseCode = "404", description = "User not found")
         })
-
         @GetMapping("/username/{username}")
         public ResponseEntity<UserDto> getByName(
                         @Parameter(description = "Name of the user to be retrieved", required = true, example = "John Doe") @PathVariable String name) {
                 return readUserService.getUserByName(name);
         }
 
-        // Get user by email
         @Operation(summary = "Get user by email", description = "Retrieves a user by their email address")
         @ApiResponses({
                         @ApiResponse(responseCode = "200", description = "User found successfully", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UserDto.class))),
                         @ApiResponse(responseCode = "404", description = "User not found")
         })
-
         @GetMapping("/email/{email}")
         public ResponseEntity<UserDto> getByLogin(
                         @Parameter(description = "Login of the user to be retrieved", required = true, example = "john.doe@example.com") @PathVariable String login) {
                 return readUserService.getUserByLogin(login);
         }
 
-        // Create a new user
-        @Operation(summary = "Create a new user", description = "Creates a new user with the provided details")
-        @ApiResponses({
-                        @ApiResponse(responseCode = "201", description = "User created successfully", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UserDto.class))),
-                        @ApiResponse(responseCode = "400", description = "Invalid input or username/email already exists"),
-                        @ApiResponse(responseCode = "409", description = "Username or email already in use")
-        })
-
-        @PostMapping
-        public ResponseEntity<UserDto> createUser(
-                        @Parameter(description = "User object to be created", required = true) @Valid @RequestBody UserDto user) {
-                UserDto createdUser = createUserService.createUser(user);
-
-                URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                                .path("/users/{id}")
-                                .buildAndExpand(createdUser.getId())
-                                .toUri();
-
-                return ResponseEntity.created(location).body(createdUser);
-        }
-
-        // POST create multiple users
-        @Operation(summary = "Create multiple users", description = "Registers multiple users in one request.")
-        @ApiResponses({
-                        @ApiResponse(responseCode = "200", description = "Users created successfully"),
-                        @ApiResponse(responseCode = "400", description = "Invalid data")
-        })
-
-        @PostMapping("/all")
-        public ResponseEntity<List<UserDto>> createMultipleUsers(@RequestBody List<UserDto> users) {
-                List<UserDto> createdUsers = createUserService.createMultipleUsers(users);
-                return ResponseEntity.ok(createdUsers);
-        }
-
-        // DELETE user by ID
         @Operation(summary = "Delete user by ID", description = "Deletes a specific user by their unique identifier")
         @ApiResponses({
                         @ApiResponse(responseCode = "204", description = "User deleted successfully"),
@@ -132,13 +87,13 @@ public class UserController {
         })
 
         @DeleteMapping("/{id}")
+        @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_USER')")
         public ResponseEntity<Void> deleteUser(
                         @Parameter(description = "UUID of the user to be deleted", required = true, example = "123e4567-e89b-12d3-a456-426614174000") @PathVariable UUID id) {
                 deleteService.delete(id);
                 return ResponseEntity.noContent().build();
         }
 
-        // DELETE multiple users by IDs
         @Operation(summary = "Delete multiple users", description = "Deletes multiple users by their IDs")
         @ApiResponses({
                         @ApiResponse(responseCode = "204", description = "Users deleted successfully"),
@@ -146,13 +101,13 @@ public class UserController {
         })
 
         @DeleteMapping("/batch")
+        @PreAuthorize("hasRole('ROLE_ADMIN')")
         public ResponseEntity<Void> deleteMultipleUsers(
                         @Parameter(description = "List of user UUIDs to be deleted", required = true) @RequestBody List<UUID> ids) {
                 deleteService.deleteMultiple(ids);
                 return ResponseEntity.noContent().build();
         }
 
-        // UPDATE user by ID
         @Operation(summary = "Update user completely", description = "Updates all fields of a user (PUT operation)")
         @ApiResponses({
                         @ApiResponse(responseCode = "200", description = "User updated successfully", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UserDto.class))),
@@ -162,6 +117,7 @@ public class UserController {
         })
 
         @PutMapping("/{id}")
+        @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_USER')")
         public ResponseEntity<UserDto> updateUser(
                         @Parameter(description = "UUID of the user to be updated", required = true, example = "123e4567-e89b-12d3-a456-426614174000") @PathVariable UUID id,
                         @Parameter(description = "Updated user object", required = true) @RequestBody UserDto userDto) {
@@ -169,7 +125,6 @@ public class UserController {
                 return ResponseEntity.ok(updatedUser);
         }
 
-        // Partial UPDATE user by ID
         @Operation(summary = "Partially update user", description = "Updates specific fields of a user (PATCH operation)")
         @ApiResponses({
                         @ApiResponse(responseCode = "200", description = "User updated successfully", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UserDto.class))),
@@ -179,6 +134,7 @@ public class UserController {
         })
 
         @PatchMapping("/{id}")
+        @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_USER')")
         public ResponseEntity<UserDto> partialUpdateUser(
                         @Parameter(description = "UUID of the user to be updated", required = true, example = "123e4567-e89b-12d3-a456-426614174000") @PathVariable UUID id,
                         @Parameter(description = "User object with fields to update", required = true) @RequestBody UserDto userDto) {
@@ -186,7 +142,6 @@ public class UserController {
                 return ResponseEntity.ok(updatedUser);
         }
 
-        // UPDATE multiple users completely
         @Operation(summary = "Update multiple users completely", description = "Updates all fields of multiple users (PUT operation)")
         @ApiResponses({
                         @ApiResponse(responseCode = "200", description = "Users updated successfully", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UserDto.class))),
@@ -194,13 +149,13 @@ public class UserController {
         })
 
         @PutMapping("/batch")
+        @PreAuthorize("hasRole('ROLE_ADMIN')")
         public ResponseEntity<List<UserDto>> updateAllUsers(
                         @Parameter(description = "List of user objects to be updated", required = true) @RequestBody List<UserDto> users) {
                 List<UserDto> updatedUsers = updateUserService.updateAllUsers(users);
                 return ResponseEntity.ok(updatedUsers);
         }
 
-        // Partial UPDATE multiple users
         @Operation(summary = "Partially update multiple users", description = "Updates specific fields of multiple users (PATCH operation)")
         @ApiResponses({
                         @ApiResponse(responseCode = "200", description = "Users updated successfully", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UserDto.class))),
@@ -208,6 +163,7 @@ public class UserController {
         })
 
         @PatchMapping("/batch")
+        @PreAuthorize("hasRole('ROLE_ADMIN')")
         public ResponseEntity<List<UserDto>> partialUpdateAllUsers(
                         @Parameter(description = "List of user objects with fields to update", required = true) @RequestBody List<UserDto> users) {
                 List<UserDto> updatedUsers = updateUserService.partialUpdateAllUsers(users);

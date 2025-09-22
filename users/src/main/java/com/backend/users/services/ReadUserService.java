@@ -46,7 +46,7 @@ public class ReadUserService {
     }
 
     public ResponseEntity<UserDto> getUserByName(String name) {
-        Optional<User> userOptional = userRepository.findUserByName(name);
+        Optional<User> userOptional = userRepository.findUserByUsername(name);
 
         if (userOptional.isEmpty()) {
             throw new UserNotFoundException("User not found with name: " + name);

@@ -14,14 +14,19 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQL8Dialect
+jwt:
+  secret: BvL2P+p5N8A6g8h3EaX9cZ7kFm4jWd1tYvIoR0uTqCg=
+  expiration: 172800000
 
 springdoc:
   api-docs:
     path: /api-docs
+    enabled: true
   swagger-ui:
     path: /swagger-ui.html
     enabled: true
     tags-sorter: alpha
     operations-sorter: alpha
     display-request-duration: true
-
+    doc-expansion: none
+    filter: true
