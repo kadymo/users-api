@@ -23,10 +23,12 @@ build:
 test:
   stage: test
   script:
-    - mvn $MAVEN_CLI_OPTS -f users/pom.xml test
+    - mvn $MAVEN_CLI_OPTS -f users/pom.xml clean verify
+  coverage: '/Instruction Coverage:.*?(\d+\.\d+)%/'
   artifacts:
     when: always
     reports:
       junit: users/target/surefire-reports/*.xml
     paths:
       - users/target/surefire-reports/
+      - users/target/site/jacoco
