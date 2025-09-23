@@ -28,6 +28,21 @@ public class DeleteUserServiceTest {
     private DeleteUserService deleteUserService;
 
     @Test
+    void delete_shouldDeleteUser_whenUserExists() {
+        // Arrange
+        String id = UUID.randomUUID().toString();
+        when(userRepository.existsById(id)).thenReturn(true);
+
+        // Act
+        deleteUserService.delete(id);
+
+        // Assert
+        verify(userRepository).existsById(id);
+        verify(userRepository).deleteById(id);
+        verifyNoMoreInteractions(userRepository);
+    }
+
+    @Test
     void deleteUser_shouldThrowException_whenUserDoesNotExist() {
         String id = UUID.randomUUID().toString();
         when(userRepository.existsById(id)).thenReturn(false);
@@ -37,7 +52,6 @@ public class DeleteUserServiceTest {
                 () -> deleteUserService.delete(id));
 
         assertThat(exception.getMessage()).isEqualTo("User not found with id: " + id);
-
         verify(userRepository).existsById(id);
         verify(userRepository, never()).deleteById(id);
     }
@@ -64,7 +78,7 @@ public class DeleteUserServiceTest {
     }
 
     @Test
-    void deleteMultipleUsers_shouldDeleteAllUsers_whenUsersExist() {
+    void deleteMultipleUsers_shouldDeleteAllUsers_whenAllUsersExists() {
         // Arrange
         String id1 = UUID.randomUUID().toString();
         String id2 = UUID.randomUUID().toString();
