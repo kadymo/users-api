@@ -42,6 +42,7 @@ public class UserController {
                         @ApiResponse(responseCode = "500", description = "Internal server error")
         })
         @GetMapping
+        @PreAuthorize("hasRole('ROLE_ADMIN')")
         public ResponseEntity<List<UserDto>> getAllUsers() {
                 return readUserService.getAllUsers();
         }
@@ -53,8 +54,9 @@ public class UserController {
                         @ApiResponse(responseCode = "400", description = "Invalid ID format")
         })
         @GetMapping("/{id}")
+        @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_USER')")
         public ResponseEntity<UserDto> getById(
-                        @Parameter(description = "UUID of the user to be retrieved", required = true, example = "123e4567-e89b-12d3-a456-426614174000") @PathVariable UUID id) {
+                        @Parameter(description = "UUID of the user to be retrieved", required = true, example = "123e4567-e89b-12d3-a456-426614174000") @PathVariable String id) {
                 return readUserService.getUserById(id);
         }
 
@@ -64,6 +66,7 @@ public class UserController {
                         @ApiResponse(responseCode = "404", description = "User not found")
         })
         @GetMapping("/username/{username}")
+        @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_USER')")
         public ResponseEntity<UserDto> getByName(
                         @Parameter(description = "Name of the user to be retrieved", required = true, example = "John Doe") @PathVariable String name) {
                 return readUserService.getUserByName(name);
@@ -75,6 +78,7 @@ public class UserController {
                         @ApiResponse(responseCode = "404", description = "User not found")
         })
         @GetMapping("/email/{email}")
+        @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_USER')")
         public ResponseEntity<UserDto> getByLogin(
                         @Parameter(description = "Login of the user to be retrieved", required = true, example = "john.doe@example.com") @PathVariable String login) {
                 return readUserService.getUserByLogin(login);
@@ -89,7 +93,7 @@ public class UserController {
         @DeleteMapping("/{id}")
         @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_USER')")
         public ResponseEntity<Void> deleteUser(
-                        @Parameter(description = "UUID of the user to be deleted", required = true, example = "123e4567-e89b-12d3-a456-426614174000") @PathVariable UUID id) {
+                        @Parameter(description = "UUID of the user to be deleted", required = true, example = "123e4567-e89b-12d3-a456-426614174000") @PathVariable String id) {
                 deleteService.delete(id);
                 return ResponseEntity.noContent().build();
         }
@@ -103,7 +107,7 @@ public class UserController {
         @DeleteMapping("/batch")
         @PreAuthorize("hasRole('ROLE_ADMIN')")
         public ResponseEntity<Void> deleteMultipleUsers(
-                        @Parameter(description = "List of user UUIDs to be deleted", required = true) @RequestBody List<UUID> ids) {
+                        @Parameter(description = "List of user UUIDs to be deleted", required = true) @RequestBody List<String> ids) {
                 deleteService.deleteMultiple(ids);
                 return ResponseEntity.noContent().build();
         }
@@ -119,7 +123,7 @@ public class UserController {
         @PutMapping("/{id}")
         @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_USER')")
         public ResponseEntity<UserDto> updateUser(
-                        @Parameter(description = "UUID of the user to be updated", required = true, example = "123e4567-e89b-12d3-a456-426614174000") @PathVariable UUID id,
+                        @Parameter(description = "UUID of the user to be updated", required = true, example = "123e4567-e89b-12d3-a456-426614174000") @PathVariable String id,
                         @Parameter(description = "Updated user object", required = true) @RequestBody UserDto userDto) {
                 UserDto updatedUser = updateUserService.updateUser(id, userDto);
                 return ResponseEntity.ok(updatedUser);
@@ -136,7 +140,7 @@ public class UserController {
         @PatchMapping("/{id}")
         @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_USER')")
         public ResponseEntity<UserDto> partialUpdateUser(
-                        @Parameter(description = "UUID of the user to be updated", required = true, example = "123e4567-e89b-12d3-a456-426614174000") @PathVariable UUID id,
+                        @Parameter(description = "UUID of the user to be updated", required = true, example = "123e4567-e89b-12d3-a456-426614174000") @PathVariable String id,
                         @Parameter(description = "User object with fields to update", required = true) @RequestBody UserDto userDto) {
                 UserDto updatedUser = updateUserService.updateUser(id, userDto);
                 return ResponseEntity.ok(updatedUser);

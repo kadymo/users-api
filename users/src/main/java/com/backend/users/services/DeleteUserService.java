@@ -20,7 +20,7 @@ public class DeleteUserService {
     }
 
     @Transactional
-    public void delete(UUID id) {
+    public void delete(String id) {
 
         if (!repository.existsById(id)) {
             throw new UserNotFoundException("User not found with id: " + id);
@@ -29,12 +29,12 @@ public class DeleteUserService {
     }
 
     @Transactional
-    public void deleteMultiple(List<UUID> ids) {
+    public void deleteMultiple(List<String> ids) {
         if (ids == null || ids.isEmpty()) {
             throw new IllegalArgumentException("The list of IDs cannot be null or empty.");
         }
 
-        for (UUID id : ids) {
+        for (String id : ids) {
             if (!repository.existsById(id)) {
                 throw new UserNotFoundException("User not found with id: " + id);
             }

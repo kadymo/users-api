@@ -19,7 +19,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(description = "User data transfer object")
 public class UserDto {
     @Schema(description = "Unique identifier of the user", example = "123e4567-e89b-12d3-a456-426614174000")
-    private UUID id;
+    private String id;
 
     @Schema(description = "Username for login", example = "johndoe", required = true)
     private String name;
@@ -30,5 +30,6 @@ public class UserDto {
     @Schema(description = "Password for authentication", example = "securePassword123", required = true)
     private String password;
 
-    private List<UserRole> roles;
+    @Builder.Default
+    private List<UserRole> roles = List.of(UserRole.ROLE_USER);
 }
