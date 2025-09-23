@@ -13,8 +13,10 @@ public class UserMapper {
 
         return UserDto.builder()
                 .id(user.getId())
-                .email(user.getEmail())
-                .username(user.getUsername())
+                .login(user.getLogin())
+                .name(user.getUsername())
+                .password(user.getPassword())
+                .roles(user.getRoles())
                 .build();
     }
 
@@ -25,8 +27,10 @@ public class UserMapper {
 
         return User.builder()
                 .id(userDto.getId())
-                .email(userDto.getEmail())
-                .username(userDto.getUsername())
+                .login(userDto.getLogin())
+                .username(userDto.getName())
+                .password(userDto.getPassword())
+                .roles(userDto.getRoles())
                 .build();
     }
 }
