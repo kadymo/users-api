@@ -15,8 +15,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import java.util.UUID;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -43,7 +43,7 @@ public class UpdateUserServiceTest {
         @Test
         void updateUser_shouldThrowException_whenUserDoesNotExist() {
                 // Arrange
-                UUID id = UUID.randomUUID();
+                String id = UUID.randomUUID().toString();
                 UserDto userDto = UserDto.builder()
                                 .name("jvictorTest")
                                 .build();
@@ -63,7 +63,7 @@ public class UpdateUserServiceTest {
         @Test
         void updateUser_shouldUpdateUser_whenUserAlreadyExists() {
                 // Arrange
-                UUID id = UUID.randomUUID();
+                String id = UUID.randomUUID().toString();
                 UserDto updateDto = UserDto.builder()
                                 .name("pessoatest")
                                 .login("pessoatest@email.com")
@@ -91,7 +91,7 @@ public class UpdateUserServiceTest {
         @Test
         void updateUser_shouldThrowException_whenLoginAlreadyExists() {
                 // Arrange
-                UUID id = UUID.randomUUID();
+                String id = UUID.randomUUID().toString();
                 UserDto updateDto = UserDto.builder()
                                 .login("pessoatest@email.com")
                                 .build();

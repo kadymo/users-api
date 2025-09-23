@@ -43,7 +43,7 @@ public class ReadUserServiceTest {
     @Test
     void getUserById_shouldReturnUser_whenUserExists() {
         // Arrange
-        UUID id = UUID.randomUUID();
+        String id = UUID.randomUUID().toString();
         User user = User.builder()
                 .id(id)
                 .username("jvictor")
@@ -74,7 +74,7 @@ public class ReadUserServiceTest {
     @Test
     void getUserById_shouldThrowException_whenUserDoesNotExist() {
         // Arrange
-        UUID id = UUID.randomUUID();
+        String id = UUID.randomUUID().toString();
         when(userRepository.findById(id)).thenReturn(Optional.empty());
 
         // Act & Assert

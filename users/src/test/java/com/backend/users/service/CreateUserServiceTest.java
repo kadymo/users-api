@@ -60,7 +60,7 @@ class CreateUserServiceTest {
                 when(userRepository.existsUserByLogin(userDto.getLogin())).thenReturn(false);
 
                 User savedUser = User.builder()
-                                .id(UUID.randomUUID())
+                                .id(UUID.randomUUID().toString())
                                 .username(userDto.getName())
                                 .login(userDto.getLogin())
                                 .password(userDto.getPassword())
@@ -154,14 +154,14 @@ class CreateUserServiceTest {
                 when(userRepository.existsUserByUsername("heisenberg")).thenReturn(false);
 
                 User firstSavedUser = User.builder()
-                                .id(UUID.randomUUID())
+                                .id(UUID.randomUUID().toString())
                                 .username(firstUserDto.getName())
                                 .login(firstUserDto.getLogin())
                                 .password(firstUserDto.getPassword())
                                 .build();
 
                 User secondSavedUser = User.builder()
-                                .id(UUID.randomUUID())
+                                .id(UUID.randomUUID().toString())
                                 .username(secondUserDto.getName())
                                 .login(secondUserDto.getLogin())
                                 .password(secondUserDto.getPassword())
