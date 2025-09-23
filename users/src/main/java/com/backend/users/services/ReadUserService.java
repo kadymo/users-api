@@ -33,7 +33,7 @@ public class ReadUserService {
         return ResponseEntity.ok(userDtos);
     }
 
-    public ResponseEntity<UserDto> getUserById(UUID id) {
+    public ResponseEntity<UserDto> getUserById(String id) {
         Optional<User> userOptional = userRepository.findById(id);
 
         if (userOptional.isEmpty()) {

@@ -12,6 +12,7 @@ import com.backend.users.exceptions.*;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -20,11 +21,12 @@ public class UpdateUserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
 
     /**
      * Update a user by id.
      */
-    public UserDto updateUser(UUID id, UserDto updateDto) {
+    public UserDto updateUser(String id, UserDto updateDto) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
@@ -45,7 +47,7 @@ public class UpdateUserService {
         }
 
         if (updateDto.getPassword() != null && !updateDto.getPassword().isBlank()) {
-            user.setPassword(updateDto.getPassword());
+            user.setPassword(passwordEncoder.encode(updateDto.getPassword()));
         }
 
         return userMapper.toUserDto(userRepository.save(user));
@@ -54,7 +56,7 @@ public class UpdateUserService {
     /**
      * Partially update a user by id.
      */
-    public UserDto partialUpdateUser(UUID id, UserDto updateDto) {
+    public UserDto partialUpdateUser(String id, UserDto updateDto) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
@@ -79,7 +81,7 @@ public class UpdateUserService {
         }
 
         if (updateDto.getPassword() != null && !updateDto.getPassword().isBlank()) {
-            user.setPassword(updateDto.getPassword());
+            user.setPassword(passwordEncoder.encode(updateDto.getPassword()));
             hasChanges = true;
         }
 
@@ -104,7 +106,7 @@ public class UpdateUserService {
                 throw new UserNotFoundException("User ID cannot be null");
             }
 
-            UUID userId = userDto.getId();
+            String userId = userDto.getId();
             User user = userRepository.findById(userId)
                     .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userId));
 
@@ -125,7 +127,7 @@ public class UpdateUserService {
             }
 
             if (userDto.getPassword() != null && !userDto.getPassword().isBlank()) {
-                user.setPassword(userDto.getPassword());
+                user.setPassword(passwordEncoder.encode(userDto.getPassword()));
             }
 
             updatedUsers.add(userMapper.toUserDto(userRepository.save(user)));
@@ -150,7 +152,7 @@ public class UpdateUserService {
                 throw new UserNotFoundException("User ID cannot be null");
             }
 
-            UUID userId = userDto.getId();
+            String userId = userDto.getId();
             User user = userRepository.findById(userId)
                     .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userId));
 
@@ -175,7 +177,7 @@ public class UpdateUserService {
             }
 
             if (userDto.getPassword() != null && !userDto.getPassword().isBlank()) {
-                user.setPassword(userDto.getPassword());
+                user.setPassword(passwordEncoder.encode(userDto.getPassword()));
                 hasChanges = true;
             }
 

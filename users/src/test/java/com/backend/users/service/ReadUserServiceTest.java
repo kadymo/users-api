@@ -43,7 +43,7 @@ public class ReadUserServiceTest {
     @Test
     void getUserById_shouldReturnUser_whenUserExists() {
         // Arrange
-        UUID id = UUID.randomUUID();
+        String id = UUID.randomUUID().toString();
         User user = User.builder()
                 .id(id)
                 .username("jvictor")
@@ -51,22 +51,27 @@ public class ReadUserServiceTest {
                 .password("jvictor123")
                 .build();
 
-        UserDto userDto = UserDto.builder()
+        UserDto expectedUserDto = UserDto.builder()
                 .id(id)
-                .name("victorp")
-                .login("victorp@email.com")
-                .password("victorp123")
+                .name(user.getUsername())
+                .login(user.getLogin())
+                .password(user.getPassword())
                 .build();
 
         when(userRepository.findById(id)).thenReturn(Optional.of(user));
-        when(userMapper.toUserDto(user)).thenReturn(userDto);
+        when(userMapper.toUserDto(user)).thenReturn(expectedUserDto);
 
         // Act
         ResponseEntity<UserDto> result = readUserService.getUserById(id);
 
         // Assert
+        assertThat(result).isNotNull();
         assertThat(result.getStatusCode().value()).isEqualTo(200);
-        assertThat(result.getBody()).isEqualTo(userDto);
+        assertThat(result.getBody()).isNotNull();
+        assertThat(result.getBody().getId()).isEqualTo(expectedUserDto.getId());
+        assertThat(result.getBody().getName()).isEqualTo(expectedUserDto.getName());
+        assertThat(result.getBody().getLogin()).isEqualTo(expectedUserDto.getLogin());
+
         verify(userRepository).findById(id);
         verify(userMapper).toUserDto(user);
     }
@@ -74,7 +79,7 @@ public class ReadUserServiceTest {
     @Test
     void getUserById_shouldThrowException_whenUserDoesNotExist() {
         // Arrange
-        UUID id = UUID.randomUUID();
+        String id = UUID.randomUUID().toString();
         when(userRepository.findById(id)).thenReturn(Optional.empty());
 
         // Act & Assert
@@ -85,5 +90,49 @@ public class ReadUserServiceTest {
 
         verify(userRepository).findById(id);
         verify(userMapper, never()).toUserDto(any(User.class));
+    }
+
+    @Test
+    void getUserByName_shouldReturnUser_whenUserExists() {
+        // Arrange
+        String name = "jvictor";
+        User user = User.builder().id(UUID.randomUUID().toString()).username(name).login("jvictorr@email.com").build();
+        UserDto expectedUserDto = UserDto.builder().id(user.getId()).name(user.getUsername()).login(user.getLogin()).build();
+
+        when(userRepository.findUserByUsername(name)).thenReturn(Optional.of(user));
+        when(userMapper.toUserDto(user)).thenReturn(expectedUserDto);
+
+        // Act
+        ResponseEntity<UserDto> result = readUserService.getUserByName(name);
+
+        // Assert
+        assertThat(result).isNotNull();
+        assertThat(result.getStatusCode().value()).isEqualTo(200);
+        assertThat(result.getBody()).isEqualTo(expectedUserDto);
+
+        verify(userRepository).findUserByUsername(name);
+        verify(userMapper).toUserDto(user);
+    }
+
+    @Test
+    void getUserByLogin_shouldReturnUser_whenUserExists() {
+        // Arrange
+        String login = "jvictorr@email.com";
+        User user = User.builder().id(UUID.randomUUID().toString()).username("jvictor").login(login).build();
+        UserDto expectedUserDto = UserDto.builder().id(user.getId()).name(user.getUsername()).login(user.getLogin()).build();
+
+        when(userRepository.findUserByLogin(login)).thenReturn(Optional.of(user));
+        when(userMapper.toUserDto(user)).thenReturn(expectedUserDto);
+
+        // Act
+        ResponseEntity<UserDto> result = readUserService.getUserByLogin(login);
+
+        // Assert
+        assertThat(result).isNotNull();
+        assertThat(result.getStatusCode().value()).isEqualTo(200);
+        assertThat(result.getBody()).isEqualTo(expectedUserDto);
+
+        verify(userRepository).findUserByLogin(login);
+        verify(userMapper).toUserDto(user);
     }
 }

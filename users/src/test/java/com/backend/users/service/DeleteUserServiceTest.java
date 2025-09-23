@@ -28,8 +28,23 @@ public class DeleteUserServiceTest {
     private DeleteUserService deleteUserService;
 
     @Test
+    void delete_shouldDeleteUser_whenUserExists() {
+        // Arrange
+        String id = UUID.randomUUID().toString();
+        when(userRepository.existsById(id)).thenReturn(true);
+
+        // Act
+        deleteUserService.delete(id);
+
+        // Assert
+        verify(userRepository).existsById(id);
+        verify(userRepository).deleteById(id);
+        verifyNoMoreInteractions(userRepository);
+    }
+
+    @Test
     void deleteUser_shouldThrowException_whenUserDoesNotExist() {
-        UUID id = UUID.randomUUID();
+        String id = UUID.randomUUID().toString();
         when(userRepository.existsById(id)).thenReturn(false);
 
         // Act & Assert
@@ -37,7 +52,6 @@ public class DeleteUserServiceTest {
                 () -> deleteUserService.delete(id));
 
         assertThat(exception.getMessage()).isEqualTo("User not found with id: " + id);
-
         verify(userRepository).existsById(id);
         verify(userRepository, never()).deleteById(id);
     }
@@ -45,11 +59,11 @@ public class DeleteUserServiceTest {
     @Test
     void deleteMultipleUsers_shouldDeleteAllUsers_whenListIsLarge() {
         // Arrange
-        List<UUID> idList = new ArrayList<>();
+        List<String> idList = new ArrayList<>();
         for (int i = 0; i < 10; i++) {
-            idList.add(UUID.randomUUID());
+            idList.add(UUID.randomUUID().toString());
         }
-        for (UUID id : idList) {
+        for (String id : idList) {
             when(userRepository.existsById(id)).thenReturn(true);
         }
 
@@ -57,20 +71,20 @@ public class DeleteUserServiceTest {
         deleteUserService.deleteMultiple(idList);
 
         // Assert
-        for (UUID id : idList) {
+        for (String id : idList) {
             verify(userRepository).existsById(id);
         }
         verify(userRepository).deleteAllById(idList);
     }
 
     @Test
-    void deleteMultipleUsers_shouldDeleteAllUsers_whenUsersExist() {
+    void deleteMultipleUsers_shouldDeleteAllUsers_whenAllUsersExists() {
         // Arrange
-        UUID id1 = UUID.randomUUID();
-        UUID id2 = UUID.randomUUID();
-        UUID id3 = UUID.randomUUID();
+        String id1 = UUID.randomUUID().toString();
+        String id2 = UUID.randomUUID().toString();
+        String id3 = UUID.randomUUID().toString();
 
-        List<UUID> ids = List.of(id1, id2, id3);
+        List<String> ids = List.of(id1, id2, id3);
 
         when(userRepository.existsById(id1)).thenReturn(true);
         when(userRepository.existsById(id2)).thenReturn(true);
