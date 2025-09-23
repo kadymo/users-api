@@ -29,6 +29,7 @@ public class CreateUserService {
 
     @Transactional
     public UserDto createUser(UserDto userDto) {
+
         if (userRepository.existsUserByUsername(userDto.getName())) {
             throw new UsernameExistsException("Username is already in use");
         }
@@ -36,6 +37,15 @@ public class CreateUserService {
         if (userRepository.existsUserByLogin(userDto.getLogin())) {
             throw new LoginExistsException("Login is already in use");
         }
+
+        if (userDto.getName() == null || userDto.getLogin() == null || userDto.getPassword() == null) {
+            throw new InvalidFieldException("Attributes cannot be null");
+        }
+
+        if (userDto.getName().isBlank() || userDto.getLogin().isBlank() || userDto.getPassword().isBlank()) {
+            throw new InvalidFieldException("Attributes cannot be blank");
+        }
+
 
         User newUser = User.builder()
                 .login(userDto.getLogin())
